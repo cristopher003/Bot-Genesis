@@ -1,0 +1,33 @@
+{
+  "name": "@bot-genesis/export-import",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Canonical bot-version export/import bundle codec (canvas + FlowIR + manifest + variables). ADR-0002 export-first, ADR-0009 secrets never travel in exports.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bot-genesis/flow-schema": "workspace:*",
+    "@bot-genesis/node-definitions": "workspace:*",
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8",
+    "@types/node": "^22.10.5"
+  }
+}

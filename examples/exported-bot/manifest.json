@@ -1,0 +1,14 @@
+{
+  "botId": "exported-bot-demo",
+  "name": "Exported Bot Demo",
+  "version": "0.1.0",
+  "schemaVersion": "2026-01",
+  "runtime": {
+    "type": "standalone-python",
+    "minVersion": "0.1.0"
+  },
+  "capabilities": ["chat"],
+  "providers": {},
+  "requiredEnv": [],
+  "channels": ["api", "webchat"]
+}

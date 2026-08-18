@@ -1,0 +1,14 @@
+{
+  "name": "@bot-genesis/standalone-runtime",
+  "private": true,
+  "description": "Independently-deployable exported-bundle runner (ADR-0002 export-first). Thin package.json bridging Turborepo to uv. lint/test/build only — deliberately NO `dev` script and NOT wired into docker-compose.yml (this app is meant to run standalone, outside the platform's dev environment).",
+  "scripts": {
+    "lint": "uv run ruff check .",
+    "test": "uv run pytest",
+    "build": "uv run python -m compileall src"
+  },
+  "dependencies": {
+    "@bot-genesis/flow-executor": "workspace:*",
+    "@bot-genesis/flow-schema": "workspace:*"
+  }
+}

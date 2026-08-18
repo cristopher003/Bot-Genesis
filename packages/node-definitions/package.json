@@ -1,0 +1,22 @@
+{
+  "name": "@bot-genesis/node-definitions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node-registry contract for the studio's node palette (PRD Épica 4). TS-primary stub per design.md — no schemas/codegen; adopt the dual pattern later if this crosses the Node<->Python boundary.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8",
+    "@types/node": "^22.10.5"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "fixture-switch-default-route",
+  "nodes": [
+    { "id": "input", "type": "chat_input", "position": { "x": 0, "y": 0 }, "data": {} },
+    {
+      "id": "sw",
+      "type": "switch",
+      "position": { "x": 200, "y": 0 },
+      "data": {
+        "value": { "kind": "reference", "ref": { "source": "text" } },
+        "cases": [{ "route": "default", "equals": "gold" }]
+      }
+    },
+    { "id": "output", "type": "chat_output", "position": { "x": 400, "y": 0 }, "data": {} }
+  ],
+  "edges": [
+    { "id": "input-sw", "source": "input", "sourceHandle": "text", "target": "sw", "targetHandle": "in" }
+  ]
+}

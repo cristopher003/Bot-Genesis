@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "2026-01",
+  "flowId": "valid-text-response",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "chat_input",
+      "config": {},
+      "inputs": [],
+      "outputs": ["text"]
+    },
+    {
+      "id": "say",
+      "type": "text_response",
+      "config": { "template": "Hola {{input}}" },
+      "inputs": ["text"],
+      "outputs": ["text"]
+    },
+    {
+      "id": "output",
+      "type": "chat_output",
+      "config": {},
+      "inputs": ["response"],
+      "outputs": []
+    }
+  ],
+  "edges": [
+    {
+      "from": { "node": "input", "port": "text" },
+      "to": { "node": "say", "port": "text" }
+    },
+    {
+      "from": { "node": "say", "port": "text" },
+      "to": { "node": "output", "port": "response" }
+    }
+  ]
+}

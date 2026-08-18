@@ -1,0 +1,18 @@
+{
+  "botId": "multi-turn-menu",
+  "name": "Multi-turn Menu Demo",
+  "version": "0.1.0",
+  "schemaVersion": "2026-01",
+  "runtime": {
+    "type": "standalone-python",
+    "minVersion": "0.1.0"
+  },
+  "capabilities": ["chat"],
+  "providers": {},
+  "requiredEnv": [],
+  "channels": ["api", "webchat"],
+  "session": {
+    "enabled": true,
+    "ttlSeconds": 86400
+  }
+}

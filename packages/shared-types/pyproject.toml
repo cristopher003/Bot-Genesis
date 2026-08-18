@@ -1,0 +1,26 @@
+[project]
+name = "shared-types"
+version = "0.1.0"
+description = "Cross-boundary contracts (RunRequest/RunResult for /run) generated from JSON Schema, mirroring @bot-genesis/shared-types. TS-only pagination helpers on the TS side have no Python equivalent here."
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.9,<3", "jsonschema>=4.23,<5"]
+
+[project.optional-dependencies]
+# datamodel-code-generator is NOT installed via this extra in practice —
+# scripts/codegen.mjs invokes it through `uv run --with datamodel-code-generator==0.26.3`
+# (ephemeral, exact-pinned). Kept here purely as the documented pin source of
+# truth. pytest lives in the ROOT pyproject.toml's [dependency-groups].dev.
+dev = ["datamodel-code-generator==0.26.3"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["python/shared_types"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas" = "shared_types/schemas"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,104 @@
+# docker-compose.yml — local dev environment for scaffold-monorepo (Épica 1).
+#
+# 4 services: postgres, control-plane-api, runtime-api, studio-web.
+# `standalone-runtime` is DELIBERATELY ABSENT — export-first architecture
+# (ADR-0002): the standalone runtime is meant to run wherever an exported
+# bot bundle is deployed, never as part of the platform's own dev stack.
+# No OTel Collector service either (ADR-0008 = SDK instrumentation only,
+# services export directly to whatever OTLP endpoint is configured).
+#
+# Build contexts are the MONOREPO ROOT for all 3 app services — see each
+# app's Dockerfile header comment; they COPY workspace-local path deps
+# (pnpm `packages/*` / uv `packages/*`) that only exist relative to repo root.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    # NOTE: these credentials are DEV-ONLY defaults for local docker-compose.
+    # NEVER reuse them for a staging/prod deployment — inject real secrets
+    # via environment/secret-manager there instead (ADR-0009: secrets never
+    # travel in exports; the same discipline applies to this dev compose).
+    environment:
+      POSTGRES_USER: botgenesis
+      POSTGRES_PASSWORD: botgenesis
+      POSTGRES_DB: botgenesis
+    ports:
+      # Host 5432 is often taken by a system PostgreSQL; publish on 5433.
+      # Containers still reach this service as hostname `postgres:5432`.
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U botgenesis -d botgenesis"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  control-plane-api:
+    build:
+      context: .
+      dockerfile: apps/control-plane-api/Dockerfile
+      # Dev machines where Docker bridge cannot reach registry.npmjs.org
+      # (Corepack/pnpm CONNECT_TIMEOUT). Host network only affects BUILD, not runtime.
+      network: host
+    # Apply Drizzle migrations before serving (bot_drafts, secrets, etc.).
+    command:
+      [
+        "sh",
+        "-c",
+        "node apps/control-plane-api/dist/database/migrate.js && node apps/control-plane-api/dist/main.js",
+      ]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgres://botgenesis:botgenesis@postgres:5432/botgenesis"
+      # DEV-ONLY defaults, same discipline as the postgres credentials above
+      # (ADR-0009). NEVER reuse in staging/prod — inject via secret manager.
+      JWT_SECRET: "dev-only-insecure-secret-change-me"
+      JWT_EXPIRES_IN: "1h"
+      # RuntimeClientService's ConfigService.getOrThrow target — the
+      # container-internal service name/port, NOT localhost:8000 (that's
+      # only valid for a host-side `.env.local`). See design.md §11.
+      RUNTIME_API_URL: "http://runtime-api:8000"
+      RUNTIME_RUN_TIMEOUT_MS: "60000"
+      CORS_ORIGIN: "http://localhost:3000"
+      # DEV-ONLY AES-256 key for org secrets vault (64 hex = 32 bytes).
+      SECRETS_MASTER_KEY: "0707070707070707070707070707070707070707070707070707070707070707"
+    ports:
+      - "3001:3001"
+
+  runtime-api:
+    build:
+      context: .
+      dockerfile: apps/runtime-api/Dockerfile
+      network: host
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgres://botgenesis:botgenesis@postgres:5432/botgenesis"
+      # DEV-ONLY placeholders (ADR-0009: never real secrets in this file).
+      # LLM nodes use OpenAI-compatible Chat Completions: set the env var named
+      # in the node's apiKeyEnvVar (OPENAI_API_KEY, OPENROUTER_API_KEY, GROQ_API_KEY,
+      # OLLAMA_API_KEY, AZURE_OPENAI_API_KEY, …) — never put the secret in the canvas.
+      # chat_input/chat_output/http_tool flows need no LLM key.
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      OPENAI_API_KEY: "sk-dev-placeholder-not-a-real-key"
+    ports:
+      - "8000:8000"
+
+  studio-web:
+    build:
+      context: .
+      dockerfile: apps/studio-web/Dockerfile
+      network: host
+    depends_on:
+      - control-plane-api
+    environment:
+      NEXT_PUBLIC_CONTROL_PLANE_API_URL: "http://localhost:3001"
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata: {}

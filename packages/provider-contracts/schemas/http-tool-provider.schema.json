@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-01/http-tool-provider.schema.json",
+  "title": "HttpToolProviderConfig",
+  "description": "Provider configuration for an `http_tool` Flow IR node (generic outbound tool call, PRD's 'herramientas' compatibility requirement). Self-contained: no $ref to another package's schemas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "method", "url"],
+  "properties": {
+    "schemaVersion": {
+      "const": "2026-01"
+    },
+    "method": {
+      "type": "string",
+      "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Target endpoint. May contain safe {{input}}, {{text}}, {{variables.name}} or legacy {{name}} placeholders resolved at execution time."
+    },
+    "headers": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "default": {},
+      "description": "Static header map. Use authEnvVar for secret credentials, never a literal secret value here (ADR-0009)."
+    },
+    "body": {
+      "type": ["object", "string", "null"],
+      "description": "Request body. An OBJECT is serialized with JSON and sent with `Content-Type: application/json` unless the author set that header explicitly. A STRING is sent verbatim as the raw body (default `Content-Type: text/plain; charset=utf-8`, again overridable via headers) — use it for form-encoded, XML or any non-JSON payload. Omitted or null means no body, which is the correct shape for GET. String values at any depth (and the whole string form) may contain {{variable}} placeholders resolved at execution time, exactly like `url` and `headers`."
+    },
+    "timeoutMs": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 10000
+    },
+    "maxResponseBytes": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1048576,
+      "description": "Maximum response body size read into memory."
+    },
+    "followRedirects": {
+      "type": "boolean",
+      "default": false,
+      "description": "Redirects are denied by default. When enabled, every redirect target is independently checked by the SSRF policy."
+    },
+    "maxRedirects": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 3
+    },
+    "allowPrivateNetwork": {
+      "type": "boolean",
+      "default": false,
+      "description": "Explicit standalone/development escape hatch. Production configurations should leave private, loopback, link-local and metadata destinations blocked."
+    },
+    "authEnvVar": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Legacy name of the environment variable holding a bearer token injected as Authorization. Never the secret value itself."
+    },
+    "auth": {
+      "description": "Declarative authentication. All credentials are referenced by environment-variable name, never embedded values.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "envVar"],
+          "properties": {
+            "type": { "const": "bearer" },
+            "envVar": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "envVar", "headerName"],
+          "properties": {
+            "type": { "const": "api-key-header" },
+            "envVar": { "type": "string", "minLength": 1 },
+            "headerName": {
+              "type": "string",
+              "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$"
+            }
+          }
+        }
+      ]
+    },
+    "outputMode": {
+      "type": "string",
+      "enum": ["replaceText", "preserveText", "storeBody"],
+      "default": "replaceText",
+      "description": "replaceText preserves legacy behavior; preserveText leaves current_text unchanged; storeBody saves the complete parsed/text body in outputVariable."
+    },
+    "outputVariable": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+    },
+    "responseMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "variable"],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+|\\[[0-9]+\\])*$",
+            "description": "Non-executable dotted/indexed response path, for example data.user.id or items[0].sku."
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*$"
+          }
+        }
+      },
+      "default": []
+    },
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Per-node retry for transient HTTP failures (independent of flow-global retry).",
+      "properties": {
+        "maxRetries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 0
+        },
+        "backoffMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000,
+          "default": 200
+        },
+        "retryOnStatuses": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 100, "maximum": 599 },
+          "uniqueItems": true,
+          "default": [429, 500, 502, 503, 504]
+        }
+      }
+    },
+    "errorPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How to treat non-success responses after retries are exhausted.",
+      "properties": {
+        "onNonSuccess": {
+          "type": "string",
+          "enum": ["fail", "continue"],
+          "default": "fail",
+          "description": "fail raises HttpToolError; continue writes _http* variables and lets the flow branch."
+        },
+        "successStatuses": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 100, "maximum": 599 },
+          "uniqueItems": true,
+          "minItems": 1,
+          "description": "Explicit success status codes. When omitted, any 2xx is success."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "outputMode": { "const": "storeBody" } },
+        "required": ["outputMode"]
+      },
+      "then": {
+        "properties": { "outputVariable": { "type": "string" } },
+        "required": ["outputVariable"]
+      }
+    }
+  ]
+}

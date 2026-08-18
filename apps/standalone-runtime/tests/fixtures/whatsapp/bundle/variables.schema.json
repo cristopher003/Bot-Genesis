@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "2026-01",
+  "required": [
+    {
+      "name": "WHATSAPP_ACCESS_TOKEN",
+      "type": "secret",
+      "description": "WhatsApp Cloud API access token used for outbound Graph API message sends."
+    },
+    {
+      "name": "WHATSAPP_APP_SECRET",
+      "type": "secret",
+      "description": "Meta app secret used to verify the X-Hub-Signature-256 header on inbound webhooks."
+    },
+    {
+      "name": "WHATSAPP_ENABLED",
+      "type": "boolean",
+      "description": "Feature flag toggling the WhatsApp Cloud API channel (\"true\"/\"false\")."
+    },
+    {
+      "name": "WHATSAPP_PHONE_NUMBER_ID",
+      "type": "string",
+      "description": "WhatsApp Cloud API phone number id used for outbound Graph API message sends."
+    },
+    {
+      "name": "WHATSAPP_VERIFY_TOKEN",
+      "type": "secret",
+      "description": "Meta webhook verification token checked against hub.verify_token on GET /webhooks/whatsapp."
+    }
+  ]
+}

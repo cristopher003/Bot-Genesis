@@ -1,0 +1,22 @@
+# Isolated standalone-runtime demonstration (ADR-0002).
+# NOT part of the platform docker-compose.yml stack.
+#
+# Smoke test:
+#   docker compose -f docker-compose.bundle.yml run --rm standalone-runtime validate /bundle
+#   docker compose -f docker-compose.bundle.yml run --rm standalone-runtime run /bundle --input /bundle/input.json
+#
+# Serve demo (webchat + API on :8080 — same image, default CMD, no override):
+#   docker compose -f docker-compose.bundle.yml up standalone-runtime
+#   # then open http://localhost:8080/ or POST http://localhost:8080/run
+#   docker compose -f docker-compose.bundle.yml down
+
+services:
+  standalone-runtime:
+    build:
+      context: .
+      dockerfile: apps/standalone-runtime/Dockerfile
+    volumes:
+      - ./examples/exported-bot:/bundle:ro
+    working_dir: /bundle
+    ports:
+      - "8080:8080"

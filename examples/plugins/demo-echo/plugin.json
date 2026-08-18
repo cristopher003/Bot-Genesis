@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "2026-01",
+  "id": "demo.echo",
+  "version": "1.0.0",
+  "nodes": [
+    {
+      "type": "demo_echo",
+      "label": "Demo Echo",
+      "inputs": ["in"],
+      "outputs": ["out"],
+      "entry": "plugin:execute"
+    }
+  ]
+}

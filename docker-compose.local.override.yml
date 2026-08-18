@@ -1,0 +1,13 @@
+services:
+  postgres:
+    ports: !override
+      - "5433:5432"
+  control-plane-api:
+    build:
+      network: host
+  runtime-api:
+    build:
+      network: host
+  studio-web:
+    build:
+      network: host

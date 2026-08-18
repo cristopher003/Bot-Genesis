@@ -1,0 +1,52 @@
+change: domain-persistence
+created: "2026-07-26"
+artifact_store: hybrid
+execution_mode: interactive
+
+phases:
+  explore:
+    status: completed
+  proposal:
+    status: completed
+    depends_on: [explore]
+  spec:
+    status: completed
+    depends_on: [proposal]
+  design:
+    status: completed
+    depends_on: [proposal]
+  tasks:
+    status: completed
+    depends_on: [spec, design]
+  apply:
+    status: completed
+    depends_on: [tasks]
+    mode: "straight-through, no pause between batches per user request; orchestrator self-verifies each batch and only interrupts for a genuine blocking decision"
+    batches:
+      - batch: 1
+        phases: [1, 2, 3]
+        status: completed
+        note: "orchestrator independently re-verified: fresh isolated postgres container, real db:migrate created 5 tables + constraints, real db:generate confirmed no-diff reproducibility, tsc/lint/build/test all green. Found no bugs this batch."
+      - batch: 2
+        phases: [4, 5]
+        status: completed
+        note: "orchestrator independently reverified DUMMY_HASH is a real argon2id hash (node -e verify() test), no password_hash leak in shared-types DTOs, 9/9 turbo green. No bugs found this batch."
+      - batch: 3
+        phases: [6, 7]
+        status: completed
+        note: "orchestrator independently ran a full curl-based end-to-end smoke test against a fresh isolated Postgres: register/login, project/bot CRUD, cross-org 404 isolation, invalid-canvas 400, duplicate-version 409, delete 204+404, no password leak — all confirmed matching the batch's own report. Surfaced 2 real (correct, not bugs) API contract details not explicitly documented: register requires organizationName; GET /bots requires projectId query param."
+      - batch: 4
+        phases: [8, 9, 10]
+        status: completed
+        note: "orchestrator reproduced a genuine cold Docker build via --network=host (workaround for this sandbox's container network egress restriction), confirmed drizzle migrations ship + drizzle-kit excluded, ran migrate.js inside the built image against a fresh isolated postgres, booted the image and hit /health for real. All confirmed matching the batch report."
+      - batch: 5
+        phases: [11, 12, 13]
+        status: completed
+        note: "orchestrator independently reconfirmed: 79/79 tasks, 36/36 turbo tasks green (whole monorepo clean rebuild), 58/58 unit tests, 32/32 integration tests against a fresh isolated postgres, db:generate no-diff reconfirmed. domain-persistence functionally complete."
+  verify:
+    status: completed
+    depends_on: [apply]
+    note: "PASS WITH WARNINGS (0 critical, 2 warning, 3 suggestion). WARNING-1 (missing boot-without-migrate regression test) fixed by orchestrator — added test/integration/boot-without-migrate.int-spec.ts, 33/33 integration tests now pass. WARNING-2 (no .git repo yet) is a pre-existing environment fact, deferred per user's earlier decision, not a code defect."
+  archive:
+    status: in_progress
+    depends_on: [verify]

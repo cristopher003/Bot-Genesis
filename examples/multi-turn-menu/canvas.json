@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "multi-turn-menu",
+  "nodes": [
+    { "id": "input", "type": "chat_input", "position": { "x": 0, "y": 0 }, "data": {} },
+    {
+      "id": "router",
+      "type": "switch",
+      "position": { "x": 180, "y": 0 },
+      "data": {
+        "value": { "kind": "reference", "ref": { "source": "variables", "path": "step" } },
+        "cases": [
+          { "route": "active", "equals": "active" },
+          { "route": "done", "equals": "done" }
+        ]
+      }
+    },
+    {
+      "id": "set_active",
+      "type": "set_variable",
+      "position": { "x": 380, "y": 120 },
+      "data": {
+        "name": "step",
+        "value": { "kind": "literal", "value": "active" }
+      }
+    },
+    {
+      "id": "set_done",
+      "type": "set_variable",
+      "position": { "x": 380, "y": -40 },
+      "data": {
+        "name": "step",
+        "value": { "kind": "literal", "value": "done" }
+      }
+    },
+    {
+      "id": "set_end",
+      "type": "set_variable",
+      "position": { "x": 380, "y": -160 },
+      "data": {
+        "name": "_endSession",
+        "value": { "kind": "literal", "value": true }
+      }
+    },
+    {
+      "id": "say_welcome",
+      "type": "text_response",
+      "position": { "x": 560, "y": 120 },
+      "data": {
+        "template": "Menú: escribe 1 para continuar o 2 para salir."
+      }
+    },
+    {
+      "id": "say_next",
+      "type": "text_response",
+      "position": { "x": 560, "y": -40 },
+      "data": {
+        "template": "Recibí: {{input}}. Escribe cualquier cosa para cerrar, o 2."
+      }
+    },
+    {
+      "id": "say_bye",
+      "type": "text_response",
+      "position": { "x": 560, "y": -160 },
+      "data": {
+        "template": "Gracias. Conversación cerrada."
+      }
+    },
+    { "id": "out_welcome", "type": "chat_output", "position": { "x": 760, "y": 120 }, "data": {} },
+    { "id": "out_next", "type": "chat_output", "position": { "x": 760, "y": -40 }, "data": {} },
+    { "id": "out_bye", "type": "chat_output", "position": { "x": 760, "y": -160 }, "data": {} }
+  ],
+  "edges": [
+    { "id": "e1", "source": "input", "sourceHandle": "text", "target": "router", "targetHandle": "in" },
+    { "id": "e2", "source": "router", "sourceHandle": "default", "target": "set_active", "targetHandle": "in" },
+    { "id": "e3", "source": "set_active", "sourceHandle": "out", "target": "say_welcome", "targetHandle": "text" },
+    { "id": "e3b", "source": "say_welcome", "sourceHandle": "text", "target": "out_welcome", "targetHandle": "response" },
+    { "id": "e4", "source": "router", "sourceHandle": "active", "target": "set_done", "targetHandle": "in" },
+    { "id": "e5", "source": "set_done", "sourceHandle": "out", "target": "say_next", "targetHandle": "text" },
+    { "id": "e5b", "source": "say_next", "sourceHandle": "text", "target": "out_next", "targetHandle": "response" },
+    { "id": "e6", "source": "router", "sourceHandle": "done", "target": "set_end", "targetHandle": "in" },
+    { "id": "e7", "source": "set_end", "sourceHandle": "out", "target": "say_bye", "targetHandle": "text" },
+    { "id": "e7b", "source": "say_bye", "sourceHandle": "text", "target": "out_bye", "targetHandle": "response" }
+  ]
+}

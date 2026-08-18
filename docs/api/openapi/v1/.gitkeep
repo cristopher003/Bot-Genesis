@@ -1,0 +1,4 @@
+# docs/api/openapi/v1/ — reserved for the first generation of OpenAPI specs
+# (control-plane-api CRUD, Épica 2; runtime-api /run, Épica 5). See the
+# README one level up (docs/api/openapi/README.md) for the full explanation.
+# Empty for now — nothing to document until real endpoints exist.

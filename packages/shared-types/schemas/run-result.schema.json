@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-01/run-result.schema.json",
+  "title": "RunResult",
+  "description": "Response body for the `/run` execution endpoint (PRD Épica 5). Crosses the Node<->Python boundary the same way run-request.schema.json does — apps/runtime-api/apps/standalone-runtime (Python) produce it, apps/studio-web/apps/control-plane-api (TS) consume it. Carries traceId so trace correlation (ADR-0008) survives across the service boundary. Self-contained: no $ref to another package's schemas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "sessionId", "status"],
+  "properties": {
+    "schemaVersion": {
+      "const": "2026-01"
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["success", "error", "waiting"]
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "messages": {
+          "type": "array",
+          "description": "Optional structured channel messages (text/interactive/media). Channels MAY ignore and use text fallback.",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["text", "interactive", "media"] },
+              "body": { "type": "string" },
+              "interactiveType": { "type": "string", "enum": ["button", "list"] },
+              "action": { "type": "object" },
+              "mediaType": { "type": "string", "enum": ["image", "document", "audio", "video"] },
+              "url": { "type": "string" },
+              "caption": { "type": "string" },
+              "filename": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "awaitExternal": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Present when status = waiting. Token/reason for ops or CRM resume correlation.",
+      "required": ["token", "reason"],
+      "properties": {
+        "token": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "nodeId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "error": {
+      "type": "string",
+      "description": "Human-readable error message, present when status = error."
+    },
+    "traceId": {
+      "type": "string",
+      "description": "OpenTelemetry trace id for this execution (ADR-0008), enabling distributed trace lookup from the studio/control-plane side."
+    },
+    "variables": {
+      "type": "object",
+      "description": "Final flow variables after execution (multi-turn session inspection). MUST NOT include secret overlay values (ADR-0009).",
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,6 @@
+step 1 action: open login http://localhost:3000/login
+step 2 action: switch to register tab
+step 3 action: register qa-1786554664@example.com
+step 4 action: create project
+step 5 action: open project page
+step 6 action: create knowledge base

@@ -1,0 +1,14 @@
+{
+  "name": "@bot-genesis/flow-executor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared Flow IR execution engine contract (documented STUB — real implementation is Épica 5 scope) consumed identically by apps/runtime-api and apps/standalone-runtime. Python-only — no TS side, mirrors design.md's 'Turborepo wraps Python via thin package.json -> uv run' pattern.",
+  "scripts": {
+    "lint": "uv run ruff check .",
+    "test": "uv run pytest",
+    "build": "uv run python -m compileall python/flow_executor"
+  },
+  "dependencies": {
+    "@bot-genesis/flow-schema": "workspace:*"
+  }
+}

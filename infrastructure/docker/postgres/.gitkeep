@@ -1,0 +1,6 @@
+# Reserved for future postgres-specific docker-compose overrides and/or
+# init scripts (e.g. docker-entrypoint-initdb.d/*.sql for seeding pgvector
+# extensions or dev fixtures). Not populated by scaffold-monorepo (Épica 1) —
+# the pgvector/pgvector:pg17 image already ships the extension pre-built, so
+# no init script is required yet. Add real content here when a future change
+# needs deterministic seed data or a docker-compose.override.yml for postgres.

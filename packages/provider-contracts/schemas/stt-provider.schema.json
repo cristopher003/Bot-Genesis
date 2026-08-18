@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-01/stt-provider.schema.json",
+  "title": "SttProviderConfig",
+  "description": "Provider configuration for an `stt` Flow IR node (speech-to-text leg of a voice bot, see PRD case 2: STT -> LLM -> TTS). Self-contained: no $ref to another package's schemas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "provider"],
+  "properties": {
+    "schemaVersion": {
+      "const": "2026-01"
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Provider id, e.g. openai, deepgram, whisper-local."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2,
+      "description": "BCP-47 language tag, e.g. en-US, es-EC. Omit to let the provider auto-detect."
+    },
+    "sampleRateHz": {
+      "type": "integer",
+      "minimum": 8000,
+      "default": 16000
+    },
+    "apiKeyEnvVar": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the environment variable holding the provider API key (ADR-0009: never the value itself)."
+    }
+  }
+}

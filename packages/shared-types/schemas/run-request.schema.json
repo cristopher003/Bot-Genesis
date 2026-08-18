@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-01/run-request.schema.json",
+  "title": "RunRequest",
+  "description": "Request body for the `/run` execution endpoint (PRD Épica 5). Crosses the Node<->Python boundary: apps/studio-web and apps/control-plane-api (TS) build/proxy it, apps/runtime-api and apps/standalone-runtime (Python) consume it directly — the reason this lives in shared-types under schemas/ instead of a TS-only helper. Self-contained: no $ref to another package's schemas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "flowId", "version", "input"],
+  "properties": {
+    "schemaVersion": {
+      "const": "2026-01"
+    },
+    "flowId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semver of the FlowIr/BotVersion being executed."
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Caller-supplied session id for multi-turn playgrounds/webchat. Omit to let the runtime generate a new one."
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string" },
+        "attachments": {
+          "type": "array",
+          "description": "Optional inbound attachments (metadata only on the wire; bytes stay in the channel adapter).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "mimeType"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "mimeType": { "type": "string", "minLength": 1 },
+              "filename": { "type": "string" },
+              "sizeBytes": { "type": "integer", "minimum": 0 },
+              "source": { "type": "string", "enum": ["inline", "url", "channel-media-id"] },
+              "url": { "type": "string" },
+              "channelMediaId": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": true,
+      "default": {},
+      "description": "Non-secret runtime variables (locale, channel hints, resume payloads including booleans/objects). Never secret values (ADR-0009) — those are injected server-side from real environment variables, not passed in the request body."
+    },
+    "flowIr": {
+      "type": "object",
+      "description": "Inline Flow IR to execute. OPTIONAL in the schema (additive + backward-compatible: an existing flowIr-less body still validates), but REQUIRED by the /run route, which rejects a body without it with 400. Typed as a generic object rather than a $ref to flow-schema's flow.ir.schema.json because cross-package/cross-file $refs are forbidden by the codegen constraint (scaffold-monorepo design.md, Architecture Decisions Changelog #2) — the runtime re-validates it with flow_schema.validate_flow_ir() on ingress, so the type is loose but the validation is not. apps/control-plane-api resolves the BotVersion in-process and embeds its flow_ir here, keeping runtime-api and standalone-runtime stateless (no DB, no service-to-service auth)."
+    },
+    "secretOverlay": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Internal control-plane → runtime hop only: decrypted org vault secrets keyed by env-var NAME. Studio MUST never send this field. Runtime MUST NOT echo values in RunResult or logs. Standalone may omit and use process env (ADR-0009)."
+    }
+  }
+}

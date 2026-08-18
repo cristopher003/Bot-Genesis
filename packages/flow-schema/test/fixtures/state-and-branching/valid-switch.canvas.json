@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "fixture-switch",
+  "nodes": [
+    { "id": "input", "type": "chat_input", "position": { "x": 0, "y": 0 }, "data": {} },
+    {
+      "id": "sw",
+      "type": "switch",
+      "position": { "x": 200, "y": 0 },
+      "data": {
+        "value": { "kind": "reference", "ref": { "source": "variables", "path": "plan" } },
+        "cases": [
+          { "route": "gold_case", "equals": "gold" },
+          { "route": "silver_case", "equals": "silver" }
+        ]
+      }
+    },
+    { "id": "output_gold", "type": "chat_output", "position": { "x": 400, "y": -100 }, "data": {} },
+    { "id": "output_silver", "type": "chat_output", "position": { "x": 400, "y": 0 }, "data": {} },
+    { "id": "output_default", "type": "chat_output", "position": { "x": 400, "y": 100 }, "data": {} }
+  ],
+  "edges": [
+    { "id": "input-sw", "source": "input", "sourceHandle": "text", "target": "sw", "targetHandle": "in" },
+    { "id": "sw-gold", "source": "sw", "sourceHandle": "gold_case", "target": "output_gold", "targetHandle": "response" },
+    { "id": "sw-silver", "source": "sw", "sourceHandle": "silver_case", "target": "output_silver", "targetHandle": "response" },
+    { "id": "sw-default", "source": "sw", "sourceHandle": "default", "target": "output_default", "targetHandle": "response" }
+  ]
+}

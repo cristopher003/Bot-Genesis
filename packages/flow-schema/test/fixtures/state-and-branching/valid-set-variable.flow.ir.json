@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "2026-02",
+  "flowId": "fixture-valid-set-variable",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "chat_input",
+      "config": {},
+      "inputs": [],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "output",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "set_plan",
+      "type": "set_variable",
+      "config": {
+        "name": "plan",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "text"
+          }
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "input",
+        "port": "text"
+      },
+      "to": {
+        "node": "set_plan",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_plan",
+        "port": "out"
+      },
+      "to": {
+        "node": "output",
+        "port": "response"
+      }
+    }
+  ]
+}

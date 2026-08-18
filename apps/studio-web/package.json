@@ -1,0 +1,33 @@
+{
+  "name": "@bot-genesis/studio-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Studio web (ADR-0004: Next.js + React Flow). Phase 7 scaffold — App Router, Server Components by default, explicit 'use client' for interactive files. Full canvas/React Flow editor is Épica 4 scope; this scaffolding ships a minimal real home page consuming @bot-genesis/flow-schema.",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bot-genesis/flow-schema": "workspace:*",
+    "@bot-genesis/node-definitions": "workspace:*",
+    "@bot-genesis/provider-contracts": "workspace:*",
+    "@xyflow/react": "^12.11.2",
+    "next": "^15.1.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.1.0",
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.4",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}

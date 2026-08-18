@@ -1,0 +1,40 @@
+{
+  "name": "@bot-genesis/flow-schema",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Canonical JSON Schema (draft 2020-12) contracts for canvas/flow.ir/manifest/variables, plus generated TS types + Ajv validators. Source of truth shared with the Python flow_schema package.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./canvas-compiler": {
+      "types": "./dist/canvas-compiler.d.ts",
+      "default": "./dist/canvas-compiler.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "scripts": {
+    "codegen": "node scripts/codegen.mjs",
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bot-genesis/node-definitions": "workspace:*",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "15.0.4",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8",
+    "@types/node": "^22.10.5"
+  }
+}

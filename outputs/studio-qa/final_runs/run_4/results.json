@@ -1,0 +1,16 @@
+{
+  "email": "qa-1786555068@example.com",
+  "ok": true,
+  "checks": {
+    "login_loaded": true,
+    "register_redirect": true,
+    "project_list": true,
+    "kb_section": true,
+    "bots_section": true,
+    "kb_created": true,
+    "studio_open": true,
+    "rag_node_in_palette": true,
+    "console_errors": [],
+    "no_blocking_console": true
+  }
+}

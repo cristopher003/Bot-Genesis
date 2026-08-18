@@ -1,0 +1,53 @@
+[project]
+name = "flow-executor"
+version = "0.1.0"
+description = "Shared Flow IR execution engine contract for apps/runtime-api + apps/standalone-runtime (documented STUB — real implementation is Épica 5 scope). See python/flow_executor/executor.py for the full scope note."
+requires-python = ">=3.11"
+dependencies = [
+  "flow-schema",
+  "provider-contracts",
+  "observability",
+  # LangGraph is a strictly internal dependency of this package — it
+  # appears in compiler.py/executor.py only, and no LangGraph type crosses
+  # the execute() boundary (design.md's "LangGraph as the execution
+  # substrate" decision).
+  "langgraph>=1.1,<2",
+  # AsyncOpenAI-backed adapters (adapters/openai_*.py) — the MVP's one
+  # concrete provider per capability (design.md §5).
+  "openai>=2.0,<3",
+  # The http_tool adapter's transport (adapters/http_client.py) — a real
+  # dependency here, not test-only (unlike the root workspace's httpx,
+  # which is dev-only tooling for FastAPI's TestClient).
+  "httpx>=0.27,<1",
+  # Ed25519 plugin signatures (plugin-ed25519 change).
+  "cryptography>=42,<46",
+]
+
+[tool.uv.sources]
+# Normal uv-workspace path dependencies — the whole point of this package
+# existing (see design.md's "RESOLVED (user decision)" changelog entry) is
+# that BOTH apps/runtime-api and apps/standalone-runtime depend on this the
+# same way, rather than one depending on the other's internals.
+flow-schema = { workspace = true }
+provider-contracts = { workspace = true }
+observability = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["python/flow_executor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Mirrors the root pyproject.toml's own asyncio_mode setting. Needed HERE
+# too, not just at the root: pytest resolves its config file by walking up
+# from the invocation path and stops at the FIRST pyproject.toml with a
+# [tool.pytest.ini_options] table — a per-package invocation (`uv run
+# pytest` with cwd = this package, exactly what package.json's own "test"
+# script does) picks THIS file, never the root one. Without this line here,
+# this package's `async def test_...` functions would silently no-op under
+# pytest-asyncio's default STRICT mode (no error — the coroutine object is
+# just never awaited, so the test "passes" without ever running its body).
+asyncio_mode = "auto"

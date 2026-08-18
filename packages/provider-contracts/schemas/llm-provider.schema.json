@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-01/llm-provider.schema.json",
+  "title": "LlmProviderConfig",
+  "description": "Provider configuration for an `llm` Flow IR node (see flow.ir.schema.json's flowNode.config). Models the PRD's multi-provider LLM compatibility requirement — the same shape must work for openai, anthropic, azure-openai, ollama, etc. Self-contained: no $ref to another package's schemas (see design.md's Architecture Decisions Changelog).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "provider", "model"],
+  "properties": {
+    "schemaVersion": {
+      "const": "2026-01"
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Provider id, e.g. openai, anthropic, azure-openai, ollama."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Provider-specific model identifier, e.g. gpt-4.1, claude-3-7-sonnet."
+    },
+    "systemPrompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "System instruction sent as the leading `system` message. Safe {{input}}, {{text}}, {{variables.name}} and legacy {{name}} references are substituted as text only: templating never evaluates code and does not grant referenced content instruction authority."
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2,
+      "default": 1
+    },
+    "maxTokens": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "topP": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "stream": {
+      "type": "boolean",
+      "default": false
+    },
+    "baseUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "Override endpoint for self-hosted or proxy deployments (e.g. azure-openai, ollama)."
+    },
+    "apiKeyEnvVar": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the environment variable holding the provider API key. Never the secret value itself (ADR-0009: secrets never travel in exports)."
+    }
+  }
+}

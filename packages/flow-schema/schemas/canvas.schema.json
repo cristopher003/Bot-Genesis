@@ -1,0 +1,418 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-02/canvas.schema.json",
+  "title": "Canvas",
+  "description": "Visual canvas representation of a bot flow as edited in the studio (React Flow). Distinct from the compiled executable representation (flow.ir.schema.json) — see ADR-0003.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "canvasId", "nodes", "edges"],
+  "properties": {
+    "schemaVersion": {
+      "enum": ["2026-01", "2026-02"],
+      "description": "Wire-format contract version. Orthogonal to package release semver."
+    },
+    "canvasId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canvasNode" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/canvasEdge" }
+    },
+    "viewport": {
+      "$ref": "#/$defs/viewport"
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "schemaVersion": { "const": "2026-01" } }, "required": ["schemaVersion"] },
+      "then": {
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": { "not": { "enum": ["set_variable", "if_else", "switch", "delay", "fork", "merge", "loop", "subflow"] } }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "jsonValue": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "boolean" },
+        { "type": "number" },
+        { "type": "string" },
+        { "type": "array", "items": { "$ref": "#/$defs/jsonValue" } },
+        { "type": "object", "additionalProperties": { "$ref": "#/$defs/jsonValue" } }
+      ]
+    },
+    "valueRef": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source"],
+          "properties": { "source": { "enum": ["input", "text"] } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "path"],
+          "properties": {
+            "source": { "const": "variables" },
+            "path": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$" }
+          }
+        }
+      ]
+    },
+    "operand": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "value"],
+          "properties": { "kind": { "const": "literal" }, "value": { "$ref": "#/$defs/jsonValue" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "ref"],
+          "properties": { "kind": { "const": "reference" }, "ref": { "$ref": "#/$defs/valueRef" } }
+        }
+      ]
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "left", "right"],
+          "properties": {
+            "op": { "enum": ["eq", "neq", "lt", "lte", "gt", "gte", "contains", "starts_with", "ends_with", "in"] },
+            "left": { "$ref": "#/$defs/operand" },
+            "right": { "$ref": "#/$defs/operand" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "operand"],
+          "properties": {
+            "op": { "enum": ["exists", "not", "is_truthy"] },
+            "operand": { "oneOf": [{ "$ref": "#/$defs/operand" }, { "$ref": "#/$defs/condition" }] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "conditions"],
+          "properties": {
+            "op": { "enum": ["and", "or"] },
+            "conditions": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/condition" } }
+          }
+        }
+      ]
+    },
+    "setVariableConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$" },
+        "value": { "$ref": "#/$defs/operand" }
+      }
+    },
+    "textResponseConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["template"],
+      "properties": {
+        "template": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Fixed or templated reply written to current_text. Placeholders: {{input}}, {{text}}, {{variables.name}}."
+        }
+      }
+    },
+    "awaitExternalConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason"],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the session is waiting (ops/CRM). Supports {{input}}, {{text}}, {{variables.*}}."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional user-facing handoff text written to current_text (templated)."
+        }
+      }
+    },
+    "delayConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["durationMs"],
+      "properties": {
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300000,
+          "description": "Milliseconds to suspend the current route only."
+        }
+      }
+    },
+    "forkConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branches"],
+      "properties": {
+        "branches": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+            "not": { "const": "default" }
+          }
+        }
+      }
+    },
+    "mergeConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expectedInputs", "mode"],
+      "properties": {
+        "expectedInputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$"
+          }
+        },
+        "mode": { "const": "all" }
+      }
+    },
+    "channelResponseConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["messages"],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["kind"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["text", "interactive", "media"] }
+            }
+          }
+        }
+      }
+    },
+    "loopConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maxIterations", "condition"],
+      "properties": {
+        "maxIterations": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "condition": { "$ref": "#/$defs/condition" }
+      }
+    },
+    "subflowConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "nodes", "edges"],
+      "properties": {
+        "schemaVersion": { "enum": ["2026-01", "2026-02"] },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["id", "type", "config"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "type": { "type": "string", "minLength": 1 },
+              "config": { "type": "object" },
+              "inputs": { "type": "array", "items": { "type": "string" } },
+              "outputs": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": {
+                "type": "object",
+                "required": ["node", "port"],
+                "properties": {
+                  "node": { "type": "string", "minLength": 1 },
+                  "port": { "type": "string", "minLength": 1 }
+                }
+              },
+              "to": {
+                "type": "object",
+                "required": ["node", "port"],
+                "properties": {
+                  "node": { "type": "string", "minLength": 1 },
+                  "port": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          }
+        },
+        "maxDepth": { "type": "integer", "minimum": 1, "maximum": 5, "default": 3 }
+      }
+    },
+    "ifElseConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["condition"],
+      "properties": { "condition": { "$ref": "#/$defs/condition" } }
+    },
+    "switchCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route", "equals"],
+      "properties": {
+        "route": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]*$",
+          "not": { "const": "default" },
+          "description": "\"default\" is reserved for the implicit fallback port and MUST NOT be declared as a case route."
+        },
+        "equals": { "$ref": "#/$defs/jsonValue" }
+      }
+    },
+    "switchConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "cases"],
+      "properties": {
+        "value": { "$ref": "#/$defs/operand" },
+        "cases": { "type": "array", "minItems": 1, "maxItems": 50, "items": { "$ref": "#/$defs/switchCase" } }
+      }
+    },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "viewport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "zoom": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "canvasNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "position", "data"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Node-definitions registry key, e.g. chat_input, llm, http_tool, stt, tts, chat_output."
+        },
+        "position": { "$ref": "#/$defs/position" },
+        "data": {
+          "type": "object",
+          "description": "Node-specific visual/config payload; compiled into flow.ir node.config by the canvas->IR compiler."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "set_variable" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/setVariableConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "if_else" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/ifElseConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "switch" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/switchConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "text_response" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/textResponseConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "await_external" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/awaitExternalConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "channel_response" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/channelResponseConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "delay" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/delayConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "fork" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/forkConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "merge" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/mergeConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "loop" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/loopConfig" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "subflow" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/subflowConfig" } } }
+        }
+      ]
+    },
+    "canvasEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "target"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "target": { "type": "string", "minLength": 1 },
+        "sourceHandle": { "type": ["string", "null"], "default": null },
+        "targetHandle": { "type": ["string", "null"], "default": null }
+      }
+    }
+  }
+}

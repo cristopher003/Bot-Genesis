@@ -1,0 +1,81 @@
+change: runtime-mvp
+created: "2026-07-26"
+artifact_store: hybrid
+execution_mode: interactive
+
+phases:
+  explore:
+    status: completed
+  proposal:
+    status: completed
+    depends_on: [explore]
+  spec:
+    status: completed
+    depends_on: [proposal]
+  design:
+    status: completed
+    depends_on: [proposal]
+    note: "amended after user requested real provider-contracts schema fields instead of temporary conventions: systemPrompt (optional, LLM), model (REQUIRED/breaking, TTS), body (optional, HTTP tool). Orchestrator fixed a resulting proposal.md contradiction (schemas table said 'Unchanged', no longer true). Verified: llm-provider already requires model, TTS test fixture confirmed missing model (will break as predicted)."
+  tasks:
+    status: completed
+    depends_on: [spec, design]
+  apply:
+    status: completed
+    depends_on: [tasks]
+    mode: "straight-through, no pause between batches per user request; orchestrator self-verifies each batch and only interrupts for a genuine blocking decision"
+    batch_plan:
+      - batch: 1
+        phases: [1, 2]
+        note: "provider-contracts schema changes + shared-types flowIr field — foundational, blocks everything else"
+      - batch: 2
+        phases: [3, 4]
+        note: "flow_executor state/compiler foundation + provider adapters"
+      - batch: 3
+        phases: [5, 6]
+        note: "node executors + executor.py real wiring"
+      - batch: 4
+        phases: [7]
+        note: "runtime-api real /run"
+      - batch: 5
+        phases: [8, 9]
+        note: "control-plane-api config validation + run proxy"
+      - batch: 6
+        phases: [10, 11]
+        note: "cross-cutting verification + final success criteria"
+    batches:
+      - batch: 1
+        phases: [1, 2]
+        status: completed
+        note: "orchestrator found+fixed 1 real bug the sub-agent missed: ruff check failure (line-too-long) in a new test file, not run as part of its own verification. Schema changes + flowIr field confirmed real. 36/36 turbo + 65/65 pytest after fix."
+      - batch: 2
+        phases: [3, 4]
+        status: completed
+        note: "orchestrator reverified clean this time (94/94 pytest, ruff clean, 36/36 turbo) — no bugs found. Batch's own verification held up completely, including explicit ruff run per Batch 1's lesson."
+      - batch: 3
+        phases: [5, 6]
+        status: completed
+        note: "orchestrator confirmed: 124 pass/3 expected-fail (both runtime-api and standalone-runtime tests asserting old stub behavior), 34/36 turbo matching exactly, all 3 claimed bug fixes verified real (AnyUrl percent-encoding, destructive NODE_EXECUTORS.pop, OTel singleton test-order). Engine genuinely executes flows now, confirmed not just claimed."
+      - batch: 4
+        phases: [7]
+        status: completed
+        note: "MILESTONE: orchestrator confirmed via a real manual HTTP smoke test (booted uvicorn, curled /run) that a flow genuinely executes end-to-end — 400 without flowIr, 200 with real output for a chat_input->chat_output flow. 135/135 pytest, 36/36 turbo."
+      - batch: 5
+        phases: [8, 9]
+        status: completed
+        note: "orchestrator independently reverified with a SEPARATE real smoke test (own disposable Postgres, own curl sequence, both real apps genuinely booted/killed): 200 real run with traceId==traceparent trace-id, 401, 404 cross-org, 400 config-validation gate (missing llm 'model'), 502 (never 500) against a genuinely killed runtime-api. 36/36 turbo, 135/135 pytest, 43/43 integration. Sub-agent's own claimed bug fix (response_model_exclude_none in run.py) confirmed real. No discrepancies found — cleanest batch verification so far."
+      - batch: 6
+        phases: [10, 11]
+        status: completed
+        note: "FINAL batch. orchestrator independently reverified: 37/37 turbo, 139/139 pytest, ruff clean, 5/5 integration suites (43/43) against own fresh Postgres. Personally reproduced the batch's central claim by breaking it: temporarily added an audio field to RunRequest, confirmed the new shared-types#typecheck gate genuinely fails (TS2322), then restored the file byte-identical (diff-confirmed). All 11 phases of runtime-mvp complete and independently verified end-to-end."
+  verify:
+    status: completed
+    completed: "2026-07-31"
+    verdict: "PASS WITH WARNINGS"
+    note: "139 Python tests plus Ruff and format checks passed freshly. Node v22.23.1 with pnpm v9.15.9 ran 37/37 Turbo lint, typecheck, test, and build tasks successfully. An isolated PostgreSQL 17 container on port 5433 ran all 5 integration suites successfully (43/43). The only warning is an upstream Starlette/httpx deprecation warning from pytest."
+    depends_on: [apply]
+  archive:
+    status: completed
+    completed: "2026-07-31"
+    verdict: "archived-with-warnings"
+    note: "Delta specs merged before archive. verify-report.md retained as audit evidence; the only outstanding warning is an upstream test dependency deprecation, not an implementation failure."
+    depends_on: [verify]

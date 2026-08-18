@@ -1,0 +1,20 @@
+{
+  "botId": "whatsapp-demo",
+  "name": "WhatsApp Demo Bot",
+  "version": "0.1.0",
+  "schemaVersion": "2026-01",
+  "runtime": {
+    "type": "standalone-python",
+    "minVersion": "0.1.0"
+  },
+  "capabilities": ["chat"],
+  "providers": {},
+  "requiredEnv": [
+    "WHATSAPP_ACCESS_TOKEN",
+    "WHATSAPP_APP_SECRET",
+    "WHATSAPP_ENABLED",
+    "WHATSAPP_PHONE_NUMBER_ID",
+    "WHATSAPP_VERIFY_TOKEN"
+  ],
+  "channels": ["api", "webchat", "whatsapp"]
+}

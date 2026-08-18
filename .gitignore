@@ -1,0 +1,43 @@
+# Node
+node_modules/
+dist/
+.next/
+.turbo/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+
+# Codegen output (TS types + Pydantic models derived from packages/*/schemas/*.json).
+# NOT committed: `codegen` is wired as a real `dependsOn` of build/test/typecheck in
+# turbo.json, so Turborepo regenerates + caches it automatically keyed on schema
+# content hash — no separate "is this stale?" CI check needed. Run `pnpm codegen`
+# (or just `pnpm build`/`pnpm test`, which pull it in) after a clean checkout.
+**/src/generated/
+**/python/**/generated/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Env / secrets
+.env
+.env.local
+.env.*.local
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Coverage
+coverage/
+.coverage
+htmlcov/
+
+# SDD artifact store (ATL — architecture-tracking layer)
+.atl/

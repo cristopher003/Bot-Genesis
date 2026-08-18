@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-01/variables.schema.json",
+  "title": "VariablesManifest",
+  "description": "Declares required environment variables for a bot export, with type/description metadata for the deploying operator (ADR-0009: secrets never travel in exports — only references and schema, never real values).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "required"],
+  "properties": {
+    "schemaVersion": {
+      "const": "2026-01"
+    },
+    "required": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/variableDeclaration" }
+    }
+  },
+  "$defs": {
+    "variableDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "description"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["secret", "string", "number", "boolean", "url"]
+        },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

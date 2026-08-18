@@ -1,0 +1,52 @@
+change: scaffold-monorepo
+created: "2026-07-25"
+artifact_store: hybrid
+execution_mode: interactive
+
+phases:
+  explore:
+    status: completed
+  proposal:
+    status: completed
+    depends_on: [explore]
+  spec:
+    status: skipped
+    depends_on: [proposal]
+    note: "no new/modified capabilities — pure scaffolding, nothing to deltafy"
+  design:
+    status: completed
+    depends_on: [proposal]
+  tasks:
+    status: completed
+    depends_on: [design]
+  apply:
+    status: completed
+    depends_on: [tasks]
+    batches:
+      - batch: 1
+        phases: [1, 2, 3]
+        status: completed
+        note: "sub-agent reported done; orchestrator independently re-verified from clean pnpm install + uv sync and found/fixed 3 config bugs (pytest/ruff not installable via bare uv sync, eslint missing node globals) — see apply-progress.md 'Orchestrator Verification'"
+      - batch: 2
+        phases: [4, 5, 6]
+        status: completed
+        note: "sub-agent self-verified well this time (bare uv sync/pytest, real codegen runs, 2 real bugs found+fixed: pytest --import-mode=importlib, jsonschema[format]); orchestrator independently re-verified from a full clean rebuild (wiped .turbo + all generated output) — 21/21 turbo tasks, 42/42 pytest, ruff clean, all confirmed matching"
+      - batch: 3
+        phases: [7, 8]
+        status: completed
+        note: "includes task 8.0 (packages/flow-executor stub) and 8.8 (shared-instance regression test, well-designed cross-import check). Orchestrator's clean-wipe re-verification found the most serious bug so far: flow-executor/runtime-api/standalone-runtime's thin package.json declared zero workspace dependencies, so Turborepo's task graph had no edge to flow-schema's codegen — passed by accident in the sub-agent's own session (stale generated files already on disk), failed on a genuine cold rebuild. Fixed (dependencies added, matching each pyproject.toml); re-verified 36/36 turbo green + FULL TURBO cache hit on rerun + 57/57 pytest + ruff clean."
+      - batch: 4
+        phases: [9, 10]
+        status: completed
+        note: "correction to prior note: orchestrator's OWN docker build attempt hit no-network-egress-from-containers (daemon can pull images, but RUN steps inside build containers cannot reach the internet) — could not reproduce the build from scratch. Verified instead via the sub-agent's already-built images: docker compose up --no-build brought postgres (healthy) + 3 apps up for real, curled all 3 /health endpoints + POST /run (real 501 NotImplementedError response) successfully. CI yaml validated + both jobs confirmed genuinely parallel. Worked around an unrelated port-5432 collision from another project on this shared host via a scratch-only compose override, never committed."
+      - batch: 5
+        phases: [11, 12, 13]
+        status: completed
+        note: "final batch. 64/64 tasks across all 13 phases. Orchestrator independently reconfirmed all 6 Success Criteria from proposal.md: clean install, full-wipe turbo rebuild (36/36 + confirmed cache hit), bare CI job commands (57/57 pytest + ruff clean), docker compose up (all 4 services healthy/responding via real curl), tree completeness, CONTRIBUTING.md content. scaffold-monorepo is functionally complete."
+  verify:
+    status: completed
+    depends_on: [apply]
+    note: "PASS WITH WARNINGS (0 critical, 1 warning, 2 suggestions). Warning (design.md stale text re: superseded commit+CI-diff mechanism) fixed by orchestrator before archive. Suggestions (no .git repo in this sandbox snapshot; cosmetic eslint-config-next warning) left as non-blocking notes."
+  archive:
+    status: in_progress
+    depends_on: [verify]

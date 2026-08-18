@@ -1,0 +1,38 @@
+{
+  // tsconfig.typecheck.json — real gap found and closed in runtime-mvp
+  // Phase 10/11 (tasks.md 10.3): `tsconfig.json`'s `build` target has
+  // `include: ["src/**/*.ts"]` and explicitly `exclude`s `test`, so `tsc -p
+  // tsconfig.json` (the `build` script, this package's ONLY prior
+  // typecheck-shaped gate — no package in this monorepo previously defined
+  // a real `typecheck` script) never type-checks `test/**/*.ts` at all.
+  // `test/validators.test.ts`'s compile-time "no audio field on
+  // RunRequest.input" assertion (`AssertNoAudioKey<keyof RunRequest["input"]>`)
+  // is therefore INERT under every task this package previously ran:
+  // `vitest run` transpiles tests via esbuild, which strips types without
+  // checking them, so a broken assertion would silently keep passing at
+  // runtime forever — the exact "test that passes for the wrong reason"
+  // anti-pattern this whole change's design.md repeatedly calls out and
+  // fixes elsewhere (see design.md §4a-B's TTS fixture table).
+  //
+  // This file + `package.json`'s new `"typecheck": "tsc -p
+  // tsconfig.typecheck.json"` script closes that gap for real: it extends
+  // the real build config, re-includes `test/`, and overrides `rootDir`
+  // to `"."` (both `src/` and `test/` must be under `rootDir` together)
+  // and `exclude` (to drop the inherited `"test"` entry, which would
+  // otherwise silently strip test files back out despite `include`).
+  // `noEmit: true` — this exists purely to CHECK, never to produce a
+  // `dist/` artifact.
+  //
+  // Verified this genuinely catches a violation, not just "runs without
+  // erroring": temporarily simulated an `audio` key on `RunRequest["input"]`
+  // and confirmed `tsc -p tsconfig.typecheck.json` fails with a real
+  // `TS2322: Type 'true' is not assignable to type '"AUDIO FIELD LEAKED..."'`
+  // — then reverted the simulation before committing this file.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

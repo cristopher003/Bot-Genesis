@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "2026-01",
+  "canvasId": "whatsapp-demo",
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "chat_input",
+      "position": { "x": 0, "y": 0 },
+      "data": {}
+    },
+    {
+      "id": "n2",
+      "type": "chat_output",
+      "position": { "x": 240, "y": 0 },
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "n1-n2",
+      "source": "n1",
+      "sourceHandle": "text",
+      "target": "n2",
+      "targetHandle": "response"
+    }
+  ]
+}

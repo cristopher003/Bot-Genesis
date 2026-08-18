@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "2026-01",
+  "canvasId": "valid-text-response",
+  "nodes": [
+    { "id": "input", "type": "chat_input", "position": { "x": 0, "y": 0 }, "data": {} },
+    {
+      "id": "say",
+      "type": "text_response",
+      "position": { "x": 200, "y": 0 },
+      "data": { "template": "Hola {{input}}" }
+    },
+    { "id": "output", "type": "chat_output", "position": { "x": 400, "y": 0 }, "data": {} }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "input",
+      "sourceHandle": "text",
+      "target": "say",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e2",
+      "source": "say",
+      "sourceHandle": "text",
+      "target": "output",
+      "targetHandle": "response"
+    }
+  ]
+}

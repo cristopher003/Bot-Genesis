@@ -1,0 +1,17 @@
+{
+  "name": "@bot-genesis/runtime-api",
+  "private": true,
+  "description": "Runtime execution API (ADR-0006: FastAPI + Python). Thin package.json bridging Turborepo's task graph to uv, per design.md's 'Turborepo wraps Python via thin package.json -> uv run' pattern.",
+  "scripts": {
+    "lint": "uv run ruff check .",
+    "test": "uv run pytest",
+    "build": "uv run python -m compileall app",
+    "dev": "uv run uvicorn app.main:app --reload"
+  },
+  "dependencies": {
+    "@bot-genesis/flow-schema": "workspace:*",
+    "@bot-genesis/flow-executor": "workspace:*",
+    "@bot-genesis/provider-contracts": "workspace:*",
+    "@bot-genesis/observability": "workspace:*"
+  }
+}

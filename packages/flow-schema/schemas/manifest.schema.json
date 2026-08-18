@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-01/manifest.schema.json",
+  "title": "Manifest",
+  "description": "Exportable bot manifest (ADR-0002 export-first, ADR-0009 secrets never travel in exports). Describes runtime requirements, capabilities, providers and required env var NAMES ONLY for a standalone deployment — never secret values.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "botId",
+    "name",
+    "version",
+    "schemaVersion",
+    "runtime",
+    "capabilities",
+    "providers",
+    "requiredEnv",
+    "channels"
+  ],
+  "properties": {
+    "botId": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "schemaVersion": {
+      "const": "2026-01"
+    },
+    "runtime": { "$ref": "#/$defs/runtime" },
+    "capabilities": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "minItems": 1,
+      "description": "e.g. llm, chat, stt, tts, tools."
+    },
+    "providers": {
+      "type": "object",
+      "description": "Map of capability -> allowed provider ids, e.g. { \"llm\": [\"openai\"] }.",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      }
+    },
+    "requiredEnv": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Env VAR NAMES only (e.g. OPENAI_API_KEY) — never values. See variables.schema.json for richer per-var metadata."
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["api", "webchat", "voice", "whatsapp"]
+      }
+    },
+    "session": {
+      "$ref": "#/$defs/session",
+      "description": "Optional multi-turn conversation session policy. When enabled, runtimes persist flow variables across turns that share a sessionId."
+    }
+  },
+  "$defs": {
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "ttlSeconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 2592000,
+          "description": "Absolute sliding TTL in seconds (default 86400 when omitted at runtime). Renewed on every successful save."
+        },
+        "idleTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 2592000,
+          "description": "If set, a session with no successful save for this many seconds is treated as expired on load (inactivity), even if absolute TTL has not elapsed."
+        },
+        "maxVariablesBytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1048576,
+          "description": "Max UTF-8 JSON size of persisted variables (default 65536). Oversized payloads fail closed on save."
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "minVersion"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["standalone-python"]
+        },
+        "minVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      }
+    }
+  }
+}

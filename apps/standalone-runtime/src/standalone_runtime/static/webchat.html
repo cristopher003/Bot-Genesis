@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bot Genesis — Webchat</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --bubble-bot: #334155;
+    --bubble-user: #2563eb;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  header h1 { margin: 0; font-size: 1.1rem; }
+  header p { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--muted); }
+  #status-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--muted);
+    margin-right: 0.4rem;
+  }
+  #status-dot.ok { background: #34d399; }
+  #status-dot.error { background: var(--danger); }
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .bubble {
+    max-width: 80%;
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.9rem;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .bubble.bot { align-self: flex-start; background: var(--bubble-bot); border-bottom-left-radius: 0.2rem; }
+  .bubble.user { align-self: flex-end; background: var(--bubble-user); border-bottom-right-radius: 0.2rem; }
+  .bubble.error { align-self: flex-start; background: rgba(248, 113, 113, 0.15); border: 1px solid var(--danger); color: #fecaca; }
+  form {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  textarea {
+    flex: 1;
+    resize: none;
+    min-height: 2.5rem;
+    max-height: 8rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+  }
+  button {
+    padding: 0 1.1rem;
+    border: none;
+    border-radius: 0.6rem;
+    background: var(--bubble-user);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="bot-title">Bot Genesis</h1>
+    <p><span id="status-dot"></span><span id="status-text">Conectando…</span></p>
+  </header>
+  <div id="messages" aria-live="polite"></div>
+  <form id="composer">
+    <label class="sr-only" for="composer-input">Mensaje</label>
+    <textarea id="composer-input" placeholder="Escribe un mensaje…" required></textarea>
+    <button id="composer-send" type="submit">Enviar</button>
+  </form>
+</main>
+<script>
+  // Minimal, dependency-free webchat driving this same runtime's own
+  // POST /run — no build step, matches the "standalone" contract (ADR-0002:
+  // no Studio, no Control Plane needed to talk to a deployed bundle).
+  const SCHEMA_VERSION = "2026-01";
+  const SESSION_KEY = "bot-genesis.standalone.session-id";
+
+  const els = {
+    title: document.getElementById("bot-title"),
+    statusDot: document.getElementById("status-dot"),
+    statusText: document.getElementById("status-text"),
+    messages: document.getElementById("messages"),
+    form: document.getElementById("composer"),
+    input: document.getElementById("composer-input"),
+    send: document.getElementById("composer-send"),
+  };
+
+  let bundleInfo = null;
+
+  function sessionId() {
+    let id = sessionStorage.getItem(SESSION_KEY);
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+      sessionStorage.setItem(SESSION_KEY, id);
+    }
+    return id;
+  }
+
+  function addBubble(text, role) {
+    const bubble = document.createElement("div");
+    bubble.className = `bubble ${role}`;
+    bubble.textContent = text;
+    els.messages.appendChild(bubble);
+    els.messages.scrollTop = els.messages.scrollHeight;
+    return bubble;
+  }
+
+  async function loadHealth() {
+    const response = await fetch("/health");
+    if (!response.ok) throw new Error(`GET /health -> ${response.status}`);
+    return response.json();
+  }
+
+  async function init() {
+    try {
+      bundleInfo = await loadHealth();
+      els.title.textContent = bundleInfo.name || "Bot Genesis";
+      els.statusDot.className = "ok";
+      els.statusText.textContent = `Listo · v${bundleInfo.version}`;
+      addBubble(`Hola, soy ${bundleInfo.name}. Escribe algo para empezar.`, "bot");
+    } catch (error) {
+      els.statusDot.className = "error";
+      els.statusText.textContent = "El bundle no está disponible";
+      els.send.disabled = true;
+      addBubble(`No se pudo cargar el bot: ${error.message}`, "error");
+    }
+  }
+
+  async function sendMessage(text) {
+    const payload = {
+      schemaVersion: SCHEMA_VERSION,
+      flowId: bundleInfo.flowId,
+      version: bundleInfo.version,
+      sessionId: sessionId(),
+      input: { text },
+    };
+    const response = await fetch("/run", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const body = await response.json().catch(() => null);
+    if (!response.ok) {
+      const detail = body && (body.detail?.message || body.detail || body.message);
+      throw new Error(typeof detail === "string" ? detail : `POST /run -> ${response.status}`);
+    }
+    return body;
+  }
+
+  els.form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = els.input.value.trim();
+    if (!text || !bundleInfo) return;
+    els.input.value = "";
+    els.send.disabled = true;
+    addBubble(text, "user");
+    try {
+      const result = await sendMessage(text);
+      if (result.status === "success" || result.status === "waiting") {
+        const label =
+          result.status === "waiting"
+            ? `[waiting] ${result.output && result.output.text ? result.output.text : "(esperando resume externo)"}`
+            : result.output && result.output.text
+              ? result.output.text
+              : "(sin respuesta de texto)";
+        addBubble(label, "bot");
+      } else {
+        addBubble(result.error || "El bot devolvió un error", "error");
+      }
+    } catch (error) {
+      addBubble(error.message, "error");
+    } finally {
+      els.send.disabled = false;
+      els.input.focus();
+    }
+  });
+
+  els.input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      els.form.requestSubmit();
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>

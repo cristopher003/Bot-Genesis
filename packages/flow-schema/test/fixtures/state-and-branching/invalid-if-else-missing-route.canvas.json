@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "fixture-if-else-missing-route",
+  "nodes": [
+    { "id": "input", "type": "chat_input", "position": { "x": 0, "y": 0 }, "data": {} },
+    {
+      "id": "branch",
+      "type": "if_else",
+      "position": { "x": 200, "y": 0 },
+      "data": {
+        "condition": {
+          "op": "is_truthy",
+          "operand": { "kind": "reference", "ref": { "source": "text" } }
+        }
+      }
+    },
+    { "id": "output_true", "type": "chat_output", "position": { "x": 400, "y": 0 }, "data": {} }
+  ],
+  "edges": [
+    { "id": "input-branch", "source": "input", "sourceHandle": "text", "target": "branch", "targetHandle": "in" },
+    { "id": "branch-true", "source": "branch", "sourceHandle": "true", "target": "output_true", "targetHandle": "response" }
+  ]
+}
+

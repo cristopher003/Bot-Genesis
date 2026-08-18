@@ -1,0 +1,1902 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "commercial-recruitment-lite",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "chat_input",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {}
+    },
+    {
+      "id": "router",
+      "type": "switch",
+      "position": {
+        "x": 200,
+        "y": 0
+      },
+      "data": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "variables",
+            "path": "step"
+          }
+        },
+        "cases": [
+          {
+            "route": "menu",
+            "equals": "menu"
+          },
+          {
+            "route": "consent",
+            "equals": "consent"
+          },
+          {
+            "route": "company",
+            "equals": "company"
+          },
+          {
+            "route": "province",
+            "equals": "province"
+          },
+          {
+            "route": "area",
+            "equals": "area"
+          },
+          {
+            "route": "vacancy_list",
+            "equals": "vacancy_list"
+          },
+          {
+            "route": "vacancy_detail",
+            "equals": "vacancy_detail"
+          },
+          {
+            "route": "cv_upload",
+            "equals": "cv_upload"
+          },
+          {
+            "route": "collect_name",
+            "equals": "collect_name"
+          },
+          {
+            "route": "confirmation",
+            "equals": "confirmation"
+          }
+        ]
+      }
+    },
+    {
+      "id": "set_menu",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": 400
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "menu"
+        }
+      }
+    },
+    {
+      "id": "say_menu",
+      "type": "channel_response",
+      "position": {
+        "x": 800,
+        "y": 400
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Hola. Soy el asistente de empleo (demo Genesis / paridad Talent-lite). ¿Qué deseas hacer?",
+            "action": {
+              "buttons": [
+                {
+                  "id": "opt_jobs",
+                  "title": "Buscar empleo"
+                },
+                {
+                  "id": "opt_exit",
+                  "title": "Salir"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_menu",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": 400
+      },
+      "data": {}
+    },
+    {
+      "id": "menu_switch",
+      "type": "switch",
+      "position": {
+        "x": 400,
+        "y": 200
+      },
+      "data": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "jobs",
+            "equals": "opt_jobs"
+          },
+          {
+            "route": "exit",
+            "equals": "opt_exit"
+          }
+        ]
+      }
+    },
+    {
+      "id": "set_consent",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": 140
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "consent"
+        }
+      }
+    },
+    {
+      "id": "say_consent",
+      "type": "channel_response",
+      "position": {
+        "x": 800,
+        "y": 140
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Para continuar necesitamos tu consentimiento para tratar tus datos con fines de postulación.",
+            "action": {
+              "buttons": [
+                {
+                  "id": "consent_yes",
+                  "title": "Acepto"
+                },
+                {
+                  "id": "consent_no",
+                  "title": "No acepto"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_consent",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": 140
+      },
+      "data": {}
+    },
+    {
+      "id": "end_menu_exit",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": 260
+      },
+      "data": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "bye_menu_exit",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": 260
+      },
+      "data": {
+        "template": "¡Hasta pronto!"
+      }
+    },
+    {
+      "id": "out_menu_exit",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": 260
+      },
+      "data": {}
+    },
+    {
+      "id": "set_menu_again",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": 320
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "menu"
+        }
+      }
+    },
+    {
+      "id": "say_menu_again",
+      "type": "channel_response",
+      "position": {
+        "x": 800,
+        "y": 320
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "No entendí. Elige una opción:",
+            "action": {
+              "buttons": [
+                {
+                  "id": "opt_jobs",
+                  "title": "Buscar empleo"
+                },
+                {
+                  "id": "opt_exit",
+                  "title": "Salir"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_menu_again",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": 320
+      },
+      "data": {}
+    },
+    {
+      "id": "consent_switch",
+      "type": "switch",
+      "position": {
+        "x": 400,
+        "y": -40
+      },
+      "data": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "yes",
+            "equals": "consent_yes"
+          },
+          {
+            "route": "no",
+            "equals": "consent_no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "set_company",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -80
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "company"
+        }
+      }
+    },
+    {
+      "id": "ask_company",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": -80
+      },
+      "data": {
+        "template": "Gracias. ¿En qué empresa o grupo quieres trabajar? (escribe el nombre)"
+      }
+    },
+    {
+      "id": "out_ask_company",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -80
+      },
+      "data": {}
+    },
+    {
+      "id": "end_consent_no",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": 0
+      },
+      "data": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "bye_consent_no",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": 0
+      },
+      "data": {
+        "template": "Entendido. No guardaremos tu postulación. ¡Hasta pronto!"
+      }
+    },
+    {
+      "id": "out_consent_no",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": 0
+      },
+      "data": {}
+    },
+    {
+      "id": "set_consent_again",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": 40
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "consent"
+        }
+      }
+    },
+    {
+      "id": "say_consent_again",
+      "type": "channel_response",
+      "position": {
+        "x": 800,
+        "y": 40
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Responde con los botones de consentimiento:",
+            "action": {
+              "buttons": [
+                {
+                  "id": "consent_yes",
+                  "title": "Acepto"
+                },
+                {
+                  "id": "consent_no",
+                  "title": "No acepto"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_consent_again",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": 40
+      },
+      "data": {}
+    },
+    {
+      "id": "save_company",
+      "type": "set_variable",
+      "position": {
+        "x": 400,
+        "y": -200
+      },
+      "data": {
+        "name": "company",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      }
+    },
+    {
+      "id": "set_province",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -200
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "province"
+        }
+      }
+    },
+    {
+      "id": "ask_province",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": -200
+      },
+      "data": {
+        "template": "Empresa: {{variables.company}}. ¿En qué provincia buscas?"
+      }
+    },
+    {
+      "id": "out_province",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -200
+      },
+      "data": {}
+    },
+    {
+      "id": "save_province",
+      "type": "set_variable",
+      "position": {
+        "x": 400,
+        "y": -320
+      },
+      "data": {
+        "name": "province",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      }
+    },
+    {
+      "id": "set_area",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -320
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "area"
+        }
+      }
+    },
+    {
+      "id": "ask_area",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": -320
+      },
+      "data": {
+        "template": "Provincia: {{variables.province}}. ¿Qué área te interesa? (ej. ventas, IT)"
+      }
+    },
+    {
+      "id": "out_area",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -320
+      },
+      "data": {}
+    },
+    {
+      "id": "save_area",
+      "type": "set_variable",
+      "position": {
+        "x": 400,
+        "y": -440
+      },
+      "data": {
+        "name": "area",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      }
+    },
+    {
+      "id": "set_vac_list",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -440
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_list"
+        }
+      }
+    },
+    {
+      "id": "say_vacs",
+      "type": "channel_response",
+      "position": {
+        "x": 800,
+        "y": -440
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Vacantes demo para {{variables.area}} en {{variables.province}} ({{variables.company}}):",
+            "action": {
+              "buttons": [
+                {
+                  "id": "vac_1",
+                  "title": "Asesor comercial"
+                },
+                {
+                  "id": "vac_2",
+                  "title": "Soporte IT"
+                },
+                {
+                  "id": "vac_3",
+                  "title": "Operario log."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_vacs",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -440
+      },
+      "data": {}
+    },
+    {
+      "id": "vac_switch",
+      "type": "switch",
+      "position": {
+        "x": 400,
+        "y": -580
+      },
+      "data": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "v1",
+            "equals": "vac_1"
+          },
+          {
+            "route": "v2",
+            "equals": "vac_2"
+          },
+          {
+            "route": "v3",
+            "equals": "vac_3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "save_id_v1",
+      "type": "set_variable",
+      "position": {
+        "x": 560,
+        "y": -640
+      },
+      "data": {
+        "name": "vacancyId",
+        "value": {
+          "kind": "literal",
+          "value": "vac_1"
+        }
+      }
+    },
+    {
+      "id": "save_title_v1",
+      "type": "set_variable",
+      "position": {
+        "x": 720,
+        "y": -640
+      },
+      "data": {
+        "name": "vacancyTitle",
+        "value": {
+          "kind": "literal",
+          "value": "Asesor comercial"
+        }
+      }
+    },
+    {
+      "id": "set_detail_v1",
+      "type": "set_variable",
+      "position": {
+        "x": 880,
+        "y": -640
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_detail"
+        }
+      }
+    },
+    {
+      "id": "say_detail_v1",
+      "type": "channel_response",
+      "position": {
+        "x": 1040,
+        "y": -640
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Detalle: {{variables.vacancyTitle}} ({{variables.vacancyId}}). ¿Postular?",
+            "action": {
+              "buttons": [
+                {
+                  "id": "apply_yes",
+                  "title": "Postular"
+                },
+                {
+                  "id": "apply_back",
+                  "title": "Otra vacante"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_detail_v1",
+      "type": "chat_output",
+      "position": {
+        "x": 1240,
+        "y": -640
+      },
+      "data": {}
+    },
+    {
+      "id": "save_id_v2",
+      "type": "set_variable",
+      "position": {
+        "x": 560,
+        "y": -580
+      },
+      "data": {
+        "name": "vacancyId",
+        "value": {
+          "kind": "literal",
+          "value": "vac_2"
+        }
+      }
+    },
+    {
+      "id": "save_title_v2",
+      "type": "set_variable",
+      "position": {
+        "x": 720,
+        "y": -580
+      },
+      "data": {
+        "name": "vacancyTitle",
+        "value": {
+          "kind": "literal",
+          "value": "Soporte IT"
+        }
+      }
+    },
+    {
+      "id": "set_detail_v2",
+      "type": "set_variable",
+      "position": {
+        "x": 880,
+        "y": -580
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_detail"
+        }
+      }
+    },
+    {
+      "id": "say_detail_v2",
+      "type": "channel_response",
+      "position": {
+        "x": 1040,
+        "y": -580
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Detalle: {{variables.vacancyTitle}} ({{variables.vacancyId}}). ¿Postular?",
+            "action": {
+              "buttons": [
+                {
+                  "id": "apply_yes",
+                  "title": "Postular"
+                },
+                {
+                  "id": "apply_back",
+                  "title": "Otra vacante"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_detail_v2",
+      "type": "chat_output",
+      "position": {
+        "x": 1240,
+        "y": -580
+      },
+      "data": {}
+    },
+    {
+      "id": "save_id_v3",
+      "type": "set_variable",
+      "position": {
+        "x": 560,
+        "y": -520
+      },
+      "data": {
+        "name": "vacancyId",
+        "value": {
+          "kind": "literal",
+          "value": "vac_3"
+        }
+      }
+    },
+    {
+      "id": "save_title_v3",
+      "type": "set_variable",
+      "position": {
+        "x": 720,
+        "y": -520
+      },
+      "data": {
+        "name": "vacancyTitle",
+        "value": {
+          "kind": "literal",
+          "value": "Operario logístico"
+        }
+      }
+    },
+    {
+      "id": "set_detail_v3",
+      "type": "set_variable",
+      "position": {
+        "x": 880,
+        "y": -520
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_detail"
+        }
+      }
+    },
+    {
+      "id": "say_detail_v3",
+      "type": "channel_response",
+      "position": {
+        "x": 1040,
+        "y": -520
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Detalle: {{variables.vacancyTitle}} ({{variables.vacancyId}}). ¿Postular?",
+            "action": {
+              "buttons": [
+                {
+                  "id": "apply_yes",
+                  "title": "Postular"
+                },
+                {
+                  "id": "apply_back",
+                  "title": "Otra vacante"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_detail_v3",
+      "type": "chat_output",
+      "position": {
+        "x": 1240,
+        "y": -520
+      },
+      "data": {}
+    },
+    {
+      "id": "set_vac_again",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -480
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_list"
+        }
+      }
+    },
+    {
+      "id": "say_vac_again",
+      "type": "channel_response",
+      "position": {
+        "x": 800,
+        "y": -480
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Elige una vacante con los botones:",
+            "action": {
+              "buttons": [
+                {
+                  "id": "vac_1",
+                  "title": "Asesor comercial"
+                },
+                {
+                  "id": "vac_2",
+                  "title": "Soporte IT"
+                },
+                {
+                  "id": "vac_3",
+                  "title": "Operario log."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_vac_again",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -480
+      },
+      "data": {}
+    },
+    {
+      "id": "detail_switch",
+      "type": "switch",
+      "position": {
+        "x": 400,
+        "y": -760
+      },
+      "data": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "apply",
+            "equals": "apply_yes"
+          },
+          {
+            "route": "back",
+            "equals": "apply_back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "set_cv",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -820
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "cv_upload"
+        }
+      }
+    },
+    {
+      "id": "ask_cv",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": -820
+      },
+      "data": {
+        "template": "Envía tu CV (PDF) por el chat o escribe el nombre del archivo."
+      }
+    },
+    {
+      "id": "out_cv",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -820
+      },
+      "data": {}
+    },
+    {
+      "id": "set_back_list",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -720
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_list"
+        }
+      }
+    },
+    {
+      "id": "say_back_list",
+      "type": "channel_response",
+      "position": {
+        "x": 800,
+        "y": -720
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Elige otra vacante:",
+            "action": {
+              "buttons": [
+                {
+                  "id": "vac_1",
+                  "title": "Asesor comercial"
+                },
+                {
+                  "id": "vac_2",
+                  "title": "Soporte IT"
+                },
+                {
+                  "id": "vac_3",
+                  "title": "Operario log."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_back_list",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -720
+      },
+      "data": {}
+    },
+    {
+      "id": "detail_hint",
+      "type": "text_response",
+      "position": {
+        "x": 600,
+        "y": -680
+      },
+      "data": {
+        "template": "Usa Postular u Otra vacante."
+      }
+    },
+    {
+      "id": "out_detail_hint",
+      "type": "chat_output",
+      "position": {
+        "x": 800,
+        "y": -680
+      },
+      "data": {}
+    },
+    {
+      "id": "save_cv",
+      "type": "set_variable",
+      "position": {
+        "x": 400,
+        "y": -920
+      },
+      "data": {
+        "name": "cvRef",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      }
+    },
+    {
+      "id": "set_name",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -920
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "collect_name"
+        }
+      }
+    },
+    {
+      "id": "ask_name",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": -920
+      },
+      "data": {
+        "template": "CV recibido (ref: {{variables.cvRef}}). ¿Cuál es tu nombre completo?"
+      }
+    },
+    {
+      "id": "out_name",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -920
+      },
+      "data": {}
+    },
+    {
+      "id": "save_name",
+      "type": "set_variable",
+      "position": {
+        "x": 400,
+        "y": -1040
+      },
+      "data": {
+        "name": "fullName",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      }
+    },
+    {
+      "id": "set_confirm",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -1040
+      },
+      "data": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "confirmation"
+        }
+      }
+    },
+    {
+      "id": "say_confirm",
+      "type": "channel_response",
+      "position": {
+        "x": 800,
+        "y": -1040
+      },
+      "data": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Confirma tu postulación:\n• Nombre: {{variables.fullName}}\n• Empresa: {{variables.company}}\n• Provincia: {{variables.province}}\n• Área: {{variables.area}}\n• Vacante: {{variables.vacancyTitle}}\n• CV: {{variables.cvRef}}",
+            "action": {
+              "buttons": [
+                {
+                  "id": "confirm_yes",
+                  "title": "Confirmar"
+                },
+                {
+                  "id": "confirm_no",
+                  "title": "Cancelar"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "out_confirm",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -1040
+      },
+      "data": {}
+    },
+    {
+      "id": "confirm_switch",
+      "type": "switch",
+      "position": {
+        "x": 400,
+        "y": -1160
+      },
+      "data": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "ok",
+            "equals": "confirm_yes"
+          },
+          {
+            "route": "ko",
+            "equals": "confirm_no"
+          }
+        ]
+      }
+    },
+    {
+      "id": "end_ok",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -1220
+      },
+      "data": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "say_done",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": -1220
+      },
+      "data": {
+        "template": "¡Listo {{variables.fullName}}! Postulación demo a {{variables.vacancyTitle}} registrada. En producción, un http_tool enviaría esto a tu API (p. ej. Talent Room)."
+      }
+    },
+    {
+      "id": "out_done",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -1220
+      },
+      "data": {}
+    },
+    {
+      "id": "end_ko",
+      "type": "set_variable",
+      "position": {
+        "x": 600,
+        "y": -1120
+      },
+      "data": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "say_cancel",
+      "type": "text_response",
+      "position": {
+        "x": 800,
+        "y": -1120
+      },
+      "data": {
+        "template": "Postulación cancelada. Escribe de nuevo para reiniciar."
+      }
+    },
+    {
+      "id": "out_cancel",
+      "type": "chat_output",
+      "position": {
+        "x": 1000,
+        "y": -1120
+      },
+      "data": {}
+    },
+    {
+      "id": "confirm_hint",
+      "type": "text_response",
+      "position": {
+        "x": 600,
+        "y": -1080
+      },
+      "data": {
+        "template": "Pulsa Confirmar o Cancelar."
+      }
+    },
+    {
+      "id": "out_confirm_hint",
+      "type": "chat_output",
+      "position": {
+        "x": 800,
+        "y": -1080
+      },
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "input",
+      "sourceHandle": "text",
+      "target": "router",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e2",
+      "source": "router",
+      "sourceHandle": "default",
+      "target": "set_menu",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e3",
+      "source": "set_menu",
+      "sourceHandle": "out",
+      "target": "say_menu",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e4",
+      "source": "say_menu",
+      "sourceHandle": "text",
+      "target": "out_menu",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e5",
+      "source": "router",
+      "sourceHandle": "menu",
+      "target": "menu_switch",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e6",
+      "source": "menu_switch",
+      "sourceHandle": "jobs",
+      "target": "set_consent",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e7",
+      "source": "set_consent",
+      "sourceHandle": "out",
+      "target": "say_consent",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e8",
+      "source": "say_consent",
+      "sourceHandle": "text",
+      "target": "out_consent",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e9",
+      "source": "menu_switch",
+      "sourceHandle": "exit",
+      "target": "end_menu_exit",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e10",
+      "source": "end_menu_exit",
+      "sourceHandle": "out",
+      "target": "bye_menu_exit",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e11",
+      "source": "bye_menu_exit",
+      "sourceHandle": "text",
+      "target": "out_menu_exit",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e12",
+      "source": "menu_switch",
+      "sourceHandle": "default",
+      "target": "set_menu_again",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e13",
+      "source": "set_menu_again",
+      "sourceHandle": "out",
+      "target": "say_menu_again",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e14",
+      "source": "say_menu_again",
+      "sourceHandle": "text",
+      "target": "out_menu_again",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e15",
+      "source": "router",
+      "sourceHandle": "consent",
+      "target": "consent_switch",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e16",
+      "source": "consent_switch",
+      "sourceHandle": "yes",
+      "target": "set_company",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e17",
+      "source": "set_company",
+      "sourceHandle": "out",
+      "target": "ask_company",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e18",
+      "source": "ask_company",
+      "sourceHandle": "text",
+      "target": "out_ask_company",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e19",
+      "source": "consent_switch",
+      "sourceHandle": "no",
+      "target": "end_consent_no",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e20",
+      "source": "end_consent_no",
+      "sourceHandle": "out",
+      "target": "bye_consent_no",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e21",
+      "source": "bye_consent_no",
+      "sourceHandle": "text",
+      "target": "out_consent_no",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e22",
+      "source": "consent_switch",
+      "sourceHandle": "default",
+      "target": "set_consent_again",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e23",
+      "source": "set_consent_again",
+      "sourceHandle": "out",
+      "target": "say_consent_again",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e24",
+      "source": "say_consent_again",
+      "sourceHandle": "text",
+      "target": "out_consent_again",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e25",
+      "source": "router",
+      "sourceHandle": "company",
+      "target": "save_company",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e26",
+      "source": "save_company",
+      "sourceHandle": "out",
+      "target": "set_province",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e27",
+      "source": "set_province",
+      "sourceHandle": "out",
+      "target": "ask_province",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e28",
+      "source": "ask_province",
+      "sourceHandle": "text",
+      "target": "out_province",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e29",
+      "source": "router",
+      "sourceHandle": "province",
+      "target": "save_province",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e30",
+      "source": "save_province",
+      "sourceHandle": "out",
+      "target": "set_area",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e31",
+      "source": "set_area",
+      "sourceHandle": "out",
+      "target": "ask_area",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e32",
+      "source": "ask_area",
+      "sourceHandle": "text",
+      "target": "out_area",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e33",
+      "source": "router",
+      "sourceHandle": "area",
+      "target": "save_area",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e34",
+      "source": "save_area",
+      "sourceHandle": "out",
+      "target": "set_vac_list",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e35",
+      "source": "set_vac_list",
+      "sourceHandle": "out",
+      "target": "say_vacs",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e36",
+      "source": "say_vacs",
+      "sourceHandle": "text",
+      "target": "out_vacs",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e37",
+      "source": "router",
+      "sourceHandle": "vacancy_list",
+      "target": "vac_switch",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e38",
+      "source": "vac_switch",
+      "sourceHandle": "v1",
+      "target": "save_id_v1",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e39",
+      "source": "save_id_v1",
+      "sourceHandle": "out",
+      "target": "save_title_v1",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e40",
+      "source": "save_title_v1",
+      "sourceHandle": "out",
+      "target": "set_detail_v1",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e41",
+      "source": "set_detail_v1",
+      "sourceHandle": "out",
+      "target": "say_detail_v1",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e42",
+      "source": "say_detail_v1",
+      "sourceHandle": "text",
+      "target": "out_detail_v1",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e43",
+      "source": "vac_switch",
+      "sourceHandle": "v2",
+      "target": "save_id_v2",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e44",
+      "source": "save_id_v2",
+      "sourceHandle": "out",
+      "target": "save_title_v2",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e45",
+      "source": "save_title_v2",
+      "sourceHandle": "out",
+      "target": "set_detail_v2",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e46",
+      "source": "set_detail_v2",
+      "sourceHandle": "out",
+      "target": "say_detail_v2",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e47",
+      "source": "say_detail_v2",
+      "sourceHandle": "text",
+      "target": "out_detail_v2",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e48",
+      "source": "vac_switch",
+      "sourceHandle": "v3",
+      "target": "save_id_v3",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e49",
+      "source": "save_id_v3",
+      "sourceHandle": "out",
+      "target": "save_title_v3",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e50",
+      "source": "save_title_v3",
+      "sourceHandle": "out",
+      "target": "set_detail_v3",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e51",
+      "source": "set_detail_v3",
+      "sourceHandle": "out",
+      "target": "say_detail_v3",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e52",
+      "source": "say_detail_v3",
+      "sourceHandle": "text",
+      "target": "out_detail_v3",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e53",
+      "source": "vac_switch",
+      "sourceHandle": "default",
+      "target": "set_vac_again",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e54",
+      "source": "set_vac_again",
+      "sourceHandle": "out",
+      "target": "say_vac_again",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e55",
+      "source": "say_vac_again",
+      "sourceHandle": "text",
+      "target": "out_vac_again",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e56",
+      "source": "router",
+      "sourceHandle": "vacancy_detail",
+      "target": "detail_switch",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e57",
+      "source": "detail_switch",
+      "sourceHandle": "apply",
+      "target": "set_cv",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e58",
+      "source": "set_cv",
+      "sourceHandle": "out",
+      "target": "ask_cv",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e59",
+      "source": "ask_cv",
+      "sourceHandle": "text",
+      "target": "out_cv",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e60",
+      "source": "detail_switch",
+      "sourceHandle": "back",
+      "target": "set_back_list",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e61",
+      "source": "set_back_list",
+      "sourceHandle": "out",
+      "target": "say_back_list",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e62",
+      "source": "say_back_list",
+      "sourceHandle": "text",
+      "target": "out_back_list",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e63",
+      "source": "detail_switch",
+      "sourceHandle": "default",
+      "target": "detail_hint",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e64",
+      "source": "detail_hint",
+      "sourceHandle": "text",
+      "target": "out_detail_hint",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e65",
+      "source": "router",
+      "sourceHandle": "cv_upload",
+      "target": "save_cv",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e66",
+      "source": "save_cv",
+      "sourceHandle": "out",
+      "target": "set_name",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e67",
+      "source": "set_name",
+      "sourceHandle": "out",
+      "target": "ask_name",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e68",
+      "source": "ask_name",
+      "sourceHandle": "text",
+      "target": "out_name",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e69",
+      "source": "router",
+      "sourceHandle": "collect_name",
+      "target": "save_name",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e70",
+      "source": "save_name",
+      "sourceHandle": "out",
+      "target": "set_confirm",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e71",
+      "source": "set_confirm",
+      "sourceHandle": "out",
+      "target": "say_confirm",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e72",
+      "source": "say_confirm",
+      "sourceHandle": "text",
+      "target": "out_confirm",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e73",
+      "source": "router",
+      "sourceHandle": "confirmation",
+      "target": "confirm_switch",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e74",
+      "source": "confirm_switch",
+      "sourceHandle": "ok",
+      "target": "end_ok",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e75",
+      "source": "end_ok",
+      "sourceHandle": "out",
+      "target": "say_done",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e76",
+      "source": "say_done",
+      "sourceHandle": "text",
+      "target": "out_done",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e77",
+      "source": "confirm_switch",
+      "sourceHandle": "ko",
+      "target": "end_ko",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e78",
+      "source": "end_ko",
+      "sourceHandle": "out",
+      "target": "say_cancel",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e79",
+      "source": "say_cancel",
+      "sourceHandle": "text",
+      "target": "out_cancel",
+      "targetHandle": "response"
+    },
+    {
+      "id": "e80",
+      "source": "confirm_switch",
+      "sourceHandle": "default",
+      "target": "confirm_hint",
+      "targetHandle": "text"
+    },
+    {
+      "id": "e81",
+      "source": "confirm_hint",
+      "sourceHandle": "text",
+      "target": "out_confirm_hint",
+      "targetHandle": "response"
+    }
+  ]
+}

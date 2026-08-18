@@ -1,0 +1,75 @@
+# openspec/config.yaml
+schema: spec-driven
+
+context: |
+  Tech stack: implemented dual pnpm+uv monorepo. Next.js+TypeScript+React Flow
+    (studio-web), NestJS (control-plane-api), FastAPI+Python+LangGraph
+    (runtime-api and shared flow-executor), PostgreSQL+pgvector, Docker Compose,
+    OpenTelemetry, and canvas.json/flow.ir.json dual representation.
+  Architecture: export-first platform — canvas (visual) compiles to
+    flow.ir.json (executable IR), exported as portable Docker bundle.
+    Monorepo: apps/{studio-web,control-plane-api,runtime-api,standalone-runtime}
+    + packages/{flow-schema,provider-contracts,node-definitions,export-import,
+    observability,shared-types,flow-executor}.
+  Product direction: docs/roadmap-beta-estable.md is current; the root
+    paquete-arranque-plataforma-bots.md is historical.
+  Testing: Vitest/Jest for TypeScript, pytest for Python, Nest integration
+    tests against PostgreSQL, and Docker smoke tests for exported bundles.
+  Style: Prettier/ESLint/TypeScript for Node; Ruff for Python.
+
+strict_tdd: false
+# Rationale: tests are mandatory per phase, but strict test-first ordering is
+# not imposed across generated schemas, two languages, and integration tiers.
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - Identify affected modules/packages
+  specs:
+    - Use Given/When/Then format for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group tasks by phase (infrastructure, implementation, testing)
+    - Use hierarchical numbering (1.1, 1.2, etc.)
+    - Keep tasks small enough to complete in one session
+  apply:
+    - Follow existing code patterns and conventions
+    - Load relevant coding skills for the project stack
+    tdd: false
+    test_command: "pnpm turbo run test && uv run pytest"
+  verify:
+    - Run tests if test infrastructure exists
+    - Compare implementation against every spec scenario
+    - Record rollback verification and affected modules
+    test_command: "pnpm turbo run lint typecheck test && uv run ruff check . && uv run ruff format --check . && uv run pytest"
+    build_command: "pnpm turbo run build"
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas (large removals)
+
+testing:
+  strict_tdd_mode: disabled
+  detected: "2026-08-01"
+  test_runner:
+    command: "pnpm turbo run test && uv run pytest"
+    framework: "Vitest, Jest and pytest"
+  test_layers:
+    unit: true
+    integration: true
+    e2e: false
+  coverage:
+    available: false
+    command: ""
+  quality_tools:
+    linter:
+      available: true
+      command: "pnpm turbo run lint && uv run ruff check ."
+    type_checker:
+      available: true
+      command: "pnpm turbo run typecheck"
+    formatter:
+      available: true
+      command: "pnpm format:check && uv run ruff format --check ."

@@ -1,0 +1,266 @@
+{
+  "schemaVersion": "2026-02",
+  "flowId": "multi-turn-menu",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "chat_input",
+      "config": {},
+      "inputs": [],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "out_bye",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_next",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_welcome",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "router",
+      "type": "switch",
+      "config": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "variables",
+            "path": "step"
+          }
+        },
+        "cases": [
+          {
+            "route": "active",
+            "equals": "active"
+          },
+          {
+            "route": "done",
+            "equals": "done"
+          }
+        ]
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "active",
+        "done",
+        "default"
+      ]
+    },
+    {
+      "id": "say_bye",
+      "type": "text_response",
+      "config": {
+        "template": "Gracias. Conversación cerrada."
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_next",
+      "type": "text_response",
+      "config": {
+        "template": "Recibí: {{input}}. Escribe cualquier cosa para cerrar, o 2."
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_welcome",
+      "type": "text_response",
+      "config": {
+        "template": "Menú: escribe 1 para continuar o 2 para salir."
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "set_active",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "active"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_done",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "done"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_end",
+      "type": "set_variable",
+      "config": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "input",
+        "port": "text"
+      },
+      "to": {
+        "node": "router",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "default"
+      },
+      "to": {
+        "node": "set_active",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_active",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_welcome",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_welcome",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_welcome",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "active"
+      },
+      "to": {
+        "node": "set_done",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_done",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_next",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_next",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_next",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "done"
+      },
+      "to": {
+        "node": "set_end",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_end",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_bye",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_bye",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_bye",
+        "port": "response"
+      }
+    }
+  ]
+}

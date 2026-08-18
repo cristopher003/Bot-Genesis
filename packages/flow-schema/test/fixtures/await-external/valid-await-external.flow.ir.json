@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "2026-01",
+  "flowId": "await-external",
+  "version": "0.0.1",
+  "nodes": [
+    {
+      "id": "in",
+      "type": "chat_input",
+      "config": {},
+      "inputs": [],
+      "outputs": ["text"]
+    },
+    {
+      "id": "await",
+      "type": "await_external",
+      "config": {
+        "reason": "human_review",
+        "message": "Un agente continuará contigo."
+      },
+      "inputs": ["in"],
+      "outputs": ["out"]
+    },
+    {
+      "id": "out",
+      "type": "chat_output",
+      "config": {},
+      "inputs": ["response"],
+      "outputs": []
+    }
+  ],
+  "edges": [
+    { "from": { "node": "in", "port": "text" }, "to": { "node": "await", "port": "in" } },
+    { "from": { "node": "await", "port": "out" }, "to": { "node": "out", "port": "response" } }
+  ]
+}

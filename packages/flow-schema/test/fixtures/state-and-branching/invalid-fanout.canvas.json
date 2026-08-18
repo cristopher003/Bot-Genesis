@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "fixture-fanout",
+  "nodes": [
+    { "id": "input", "type": "chat_input", "position": { "x": 0, "y": 0 }, "data": {} },
+    { "id": "output_a", "type": "chat_output", "position": { "x": 200, "y": -50 }, "data": {} },
+    { "id": "output_b", "type": "chat_output", "position": { "x": 200, "y": 50 }, "data": {} }
+  ],
+  "edges": [
+    { "id": "input-a", "source": "input", "sourceHandle": "text", "target": "output_a", "targetHandle": "response" },
+    { "id": "input-b", "source": "input", "sourceHandle": "text", "target": "output_b", "targetHandle": "response" }
+  ]
+}

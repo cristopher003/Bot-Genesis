@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "2026-01",
+  "canvasId": "await-external",
+  "nodes": [
+    {
+      "id": "in",
+      "type": "chat_input",
+      "position": { "x": 0, "y": 0 },
+      "data": {}
+    },
+    {
+      "id": "await",
+      "type": "await_external",
+      "position": { "x": 200, "y": 0 },
+      "data": {
+        "reason": "human_review",
+        "message": "Un agente continuará contigo."
+      }
+    },
+    {
+      "id": "out",
+      "type": "chat_output",
+      "position": { "x": 400, "y": 0 },
+      "data": {}
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "in",
+      "target": "await",
+      "sourceHandle": "text",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e2",
+      "source": "await",
+      "target": "out",
+      "sourceHandle": "out",
+      "targetHandle": "response"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+# Release train — standalone-runtime image → GHCR + SBOM + GitHub Release.
+#
+# Triggers:
+#   - push tags vX.Y.Z
+#   - workflow_dispatch with optional version override
+#
+# Prerequisites (repo/org):
+#   - Actions permissions: read/write for packages (GHCR)
+#   - GITHUB_TOKEN default OK for same-repo packages when packages: write is set
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SemVer without v prefix (defaults to VERSION file)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+  attestations: write
+  id-token: write
+
+env:
+  IMAGE_NAME: ghcr.io/bot-genesis/standalone-runtime
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          set -euo pipefail
+          bash scripts/check-version.sh
+          FILE_VERSION="$(tr -d '[:space:]' < VERSION)"
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#v}"
+            if [[ "$VERSION" != "$FILE_VERSION" ]]; then
+              echo "tag v$VERSION does not match VERSION file ($FILE_VERSION)" >&2
+              exit 1
+            fi
+          else
+            VERSION="${{ inputs.version }}"
+            if [[ -z "$VERSION" ]]; then
+              VERSION="$FILE_VERSION"
+            fi
+          fi
+          SHORT_SHA="$(echo "$GITHUB_SHA" | cut -c1-7)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          echo "Resolved VERSION=$VERSION tag=v$VERSION sha=$SHORT_SHA"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/standalone-runtime/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ steps.ver.outputs.version }}
+            ${{ env.IMAGE_NAME }}:sha-${{ steps.ver.outputs.short_sha }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.ver.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+
+      - name: Generate SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.IMAGE_NAME }}:${{ steps.ver.outputs.version }}
+          format: cyclonedx-json
+          artifact-name: standalone-runtime-${{ steps.ver.outputs.version }}.cdx.json
+          output-file: standalone-runtime-${{ steps.ver.outputs.version }}.cdx.json
+          upload-artifact: true
+          upload-release-assets: false
+
+      - name: Extract changelog section
+        id: notes
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.ver.outputs.version }}"
+          # Extract ## [VERSION] ... until next ## [
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" {grab=1; print; next}
+            grab && $0 ~ /^## \[/ {exit}
+            grab {print}
+          ' CHANGELOG.md > release-notes.md
+          if [[ ! -s release-notes.md ]]; then
+            echo "Release $VERSION" > release-notes.md
+            echo "" >> release-notes.md
+            echo "See CHANGELOG.md for details." >> release-notes.md
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: standalone-runtime ${{ steps.ver.outputs.version }}
+          body_path: release-notes.md
+          files: |
+            standalone-runtime-${{ steps.ver.outputs.version }}.cdx.json
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

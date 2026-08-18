@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "2026-01",
+  "flowId": "whatsapp-demo",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "chat_input",
+      "config": {},
+      "inputs": [],
+      "outputs": ["text"]
+    },
+    {
+      "id": "n2",
+      "type": "chat_output",
+      "config": {},
+      "inputs": ["response"],
+      "outputs": []
+    }
+  ],
+  "edges": [
+    {
+      "from": { "node": "n1", "port": "text" },
+      "to": { "node": "n2", "port": "response" }
+    }
+  ]
+}

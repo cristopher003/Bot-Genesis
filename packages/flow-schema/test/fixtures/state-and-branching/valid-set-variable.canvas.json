@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "fixture-set-variable",
+  "nodes": [
+    { "id": "input", "type": "chat_input", "position": { "x": 0, "y": 0 }, "data": {} },
+    {
+      "id": "set_plan",
+      "type": "set_variable",
+      "position": { "x": 200, "y": 0 },
+      "data": {
+        "name": "plan",
+        "value": { "kind": "reference", "ref": { "source": "text" } }
+      }
+    },
+    { "id": "output", "type": "chat_output", "position": { "x": 400, "y": 0 }, "data": {} }
+  ],
+  "edges": [
+    { "id": "input-set", "source": "input", "sourceHandle": "text", "target": "set_plan", "targetHandle": "in" },
+    { "id": "set-output", "source": "set_plan", "sourceHandle": "out", "target": "output", "targetHandle": "response" }
+  ]
+}

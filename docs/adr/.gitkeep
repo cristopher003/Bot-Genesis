@@ -1,0 +1,16 @@
+# docs/adr/ — reserved, intentionally empty in this change.
+#
+# The 10 ADRs already locked in paquete-arranque-plataforma-bots.md (ADR-0001
+# through ADR-0010) are NOT materialized as individual `docs/adr/ADR-{NNNN}-
+# {kebab-title}.md` files by scaffold-monorepo (Épica 1). That formalization
+# is explicitly deferred to a separate, dedicated `formalize-initial-adrs`
+# change — see proposal.md's "Out of Scope" section and design.md's
+# Architecture Decisions Changelog. This is a deliberate deviation from a
+# scaffolder's usual "always ship ADR-0001" default: writing 10 ADRs well
+# (title/status/context/decision/consequences per the PRD's own template)
+# is real work that deserves its own change, not a rushed byproduct of
+# infrastructure scaffolding.
+#
+# This file exists only so git tracks the empty directory (git does not
+# track empty directories on its own). Delete it the moment the first real
+# ADR file lands here.

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "codegen": {
+      "inputs": ["schemas/**/*.json", "scripts/codegen.mjs"],
+      "outputs": ["src/generated/**", "python/**/generated/**"]
+    },
+    "build": {
+      "dependsOn": ["^build", "codegen"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "**/__pycache__/**"]
+    },
+    "lint": {},
+    "typecheck": {
+      "dependsOn": ["^build", "codegen"]
+    },
+    "test": {
+      "dependsOn": ["^build", "codegen"]
+    },
+    "test:integration": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "JWT_SECRET", "JWT_EXPIRES_IN", "NODE_ENV", "RUNTIME_API_URL", "RUNTIME_RUN_TIMEOUT_MS", "SECRETS_MASTER_KEY"]
+    }
+  }
+}

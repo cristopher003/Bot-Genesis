@@ -1,0 +1,92 @@
+{
+  "schemaVersion": "2026-02",
+  "flowId": "fixture-valid-if-else",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "branch",
+      "type": "if_else",
+      "config": {
+        "condition": {
+          "op": "eq",
+          "left": {
+            "kind": "reference",
+            "ref": {
+              "source": "text"
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": "gold"
+          }
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "true",
+        "false"
+      ]
+    },
+    {
+      "id": "input",
+      "type": "chat_input",
+      "config": {},
+      "inputs": [],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "output_false",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "output_true",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "branch",
+        "port": "false"
+      },
+      "to": {
+        "node": "output_false",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "branch",
+        "port": "true"
+      },
+      "to": {
+        "node": "output_true",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "input",
+        "port": "text"
+      },
+      "to": {
+        "node": "branch",
+        "port": "in"
+      }
+    }
+  ]
+}

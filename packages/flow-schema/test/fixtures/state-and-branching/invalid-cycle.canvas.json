@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "fixture-cycle",
+  "nodes": [
+    {
+      "id": "set_a",
+      "type": "set_variable",
+      "position": { "x": 0, "y": 0 },
+      "data": { "name": "a", "value": { "kind": "literal", "value": 1 } }
+    },
+    {
+      "id": "set_b",
+      "type": "set_variable",
+      "position": { "x": 200, "y": 0 },
+      "data": { "name": "b", "value": { "kind": "literal", "value": 2 } }
+    }
+  ],
+  "edges": [
+    { "id": "a-b", "source": "set_a", "sourceHandle": "out", "target": "set_b", "targetHandle": "in" },
+    { "id": "b-a", "source": "set_b", "sourceHandle": "out", "target": "set_a", "targetHandle": "in" }
+  ]
+}

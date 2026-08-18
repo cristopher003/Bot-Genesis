@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "2026-01",
+  "canvasId": "invalid-empty-template",
+  "nodes": [
+    {
+      "id": "say",
+      "type": "text_response",
+      "position": { "x": 0, "y": 0 },
+      "data": { "template": "" }
+    }
+  ],
+  "edges": []
+}

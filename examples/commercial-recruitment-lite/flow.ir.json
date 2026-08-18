@@ -1,0 +1,2285 @@
+{
+  "schemaVersion": "2026-02",
+  "flowId": "commercial-recruitment-lite",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "ask_area",
+      "type": "text_response",
+      "config": {
+        "template": "Provincia: {{variables.province}}. ¿Qué área te interesa? (ej. ventas, IT)"
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "ask_company",
+      "type": "text_response",
+      "config": {
+        "template": "Gracias. ¿En qué empresa o grupo quieres trabajar? (escribe el nombre)"
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "ask_cv",
+      "type": "text_response",
+      "config": {
+        "template": "Envía tu CV (PDF) por el chat o escribe el nombre del archivo."
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "ask_name",
+      "type": "text_response",
+      "config": {
+        "template": "CV recibido (ref: {{variables.cvRef}}). ¿Cuál es tu nombre completo?"
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "ask_province",
+      "type": "text_response",
+      "config": {
+        "template": "Empresa: {{variables.company}}. ¿En qué provincia buscas?"
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "bye_consent_no",
+      "type": "text_response",
+      "config": {
+        "template": "Entendido. No guardaremos tu postulación. ¡Hasta pronto!"
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "bye_menu_exit",
+      "type": "text_response",
+      "config": {
+        "template": "¡Hasta pronto!"
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "confirm_hint",
+      "type": "text_response",
+      "config": {
+        "template": "Pulsa Confirmar o Cancelar."
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "confirm_switch",
+      "type": "switch",
+      "config": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "ok",
+            "equals": "confirm_yes"
+          },
+          {
+            "route": "ko",
+            "equals": "confirm_no"
+          }
+        ]
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "ok",
+        "ko",
+        "default"
+      ]
+    },
+    {
+      "id": "consent_switch",
+      "type": "switch",
+      "config": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "yes",
+            "equals": "consent_yes"
+          },
+          {
+            "route": "no",
+            "equals": "consent_no"
+          }
+        ]
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "yes",
+        "no",
+        "default"
+      ]
+    },
+    {
+      "id": "detail_hint",
+      "type": "text_response",
+      "config": {
+        "template": "Usa Postular u Otra vacante."
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "detail_switch",
+      "type": "switch",
+      "config": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "apply",
+            "equals": "apply_yes"
+          },
+          {
+            "route": "back",
+            "equals": "apply_back"
+          }
+        ]
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "apply",
+        "back",
+        "default"
+      ]
+    },
+    {
+      "id": "end_consent_no",
+      "type": "set_variable",
+      "config": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "end_ko",
+      "type": "set_variable",
+      "config": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "end_menu_exit",
+      "type": "set_variable",
+      "config": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "end_ok",
+      "type": "set_variable",
+      "config": {
+        "name": "_endSession",
+        "value": {
+          "kind": "literal",
+          "value": true
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "input",
+      "type": "chat_input",
+      "config": {},
+      "inputs": [],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "menu_switch",
+      "type": "switch",
+      "config": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "jobs",
+            "equals": "opt_jobs"
+          },
+          {
+            "route": "exit",
+            "equals": "opt_exit"
+          }
+        ]
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "jobs",
+        "exit",
+        "default"
+      ]
+    },
+    {
+      "id": "out_area",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_ask_company",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_back_list",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_cancel",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_confirm",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_confirm_hint",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_consent",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_consent_again",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_consent_no",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_cv",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_detail_hint",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_detail_v1",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_detail_v2",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_detail_v3",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_done",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_menu",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_menu_again",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_menu_exit",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_name",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_province",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_vac_again",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "out_vacs",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "router",
+      "type": "switch",
+      "config": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "variables",
+            "path": "step"
+          }
+        },
+        "cases": [
+          {
+            "route": "menu",
+            "equals": "menu"
+          },
+          {
+            "route": "consent",
+            "equals": "consent"
+          },
+          {
+            "route": "company",
+            "equals": "company"
+          },
+          {
+            "route": "province",
+            "equals": "province"
+          },
+          {
+            "route": "area",
+            "equals": "area"
+          },
+          {
+            "route": "vacancy_list",
+            "equals": "vacancy_list"
+          },
+          {
+            "route": "vacancy_detail",
+            "equals": "vacancy_detail"
+          },
+          {
+            "route": "cv_upload",
+            "equals": "cv_upload"
+          },
+          {
+            "route": "collect_name",
+            "equals": "collect_name"
+          },
+          {
+            "route": "confirmation",
+            "equals": "confirmation"
+          }
+        ]
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "menu",
+        "consent",
+        "company",
+        "province",
+        "area",
+        "vacancy_list",
+        "vacancy_detail",
+        "cv_upload",
+        "collect_name",
+        "confirmation",
+        "default"
+      ]
+    },
+    {
+      "id": "save_area",
+      "type": "set_variable",
+      "config": {
+        "name": "area",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_company",
+      "type": "set_variable",
+      "config": {
+        "name": "company",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_cv",
+      "type": "set_variable",
+      "config": {
+        "name": "cvRef",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_id_v1",
+      "type": "set_variable",
+      "config": {
+        "name": "vacancyId",
+        "value": {
+          "kind": "literal",
+          "value": "vac_1"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_id_v2",
+      "type": "set_variable",
+      "config": {
+        "name": "vacancyId",
+        "value": {
+          "kind": "literal",
+          "value": "vac_2"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_id_v3",
+      "type": "set_variable",
+      "config": {
+        "name": "vacancyId",
+        "value": {
+          "kind": "literal",
+          "value": "vac_3"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_name",
+      "type": "set_variable",
+      "config": {
+        "name": "fullName",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_province",
+      "type": "set_variable",
+      "config": {
+        "name": "province",
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_title_v1",
+      "type": "set_variable",
+      "config": {
+        "name": "vacancyTitle",
+        "value": {
+          "kind": "literal",
+          "value": "Asesor comercial"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_title_v2",
+      "type": "set_variable",
+      "config": {
+        "name": "vacancyTitle",
+        "value": {
+          "kind": "literal",
+          "value": "Soporte IT"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "save_title_v3",
+      "type": "set_variable",
+      "config": {
+        "name": "vacancyTitle",
+        "value": {
+          "kind": "literal",
+          "value": "Operario logístico"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "say_back_list",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Elige otra vacante:",
+            "action": {
+              "buttons": [
+                {
+                  "id": "vac_1",
+                  "title": "Asesor comercial"
+                },
+                {
+                  "id": "vac_2",
+                  "title": "Soporte IT"
+                },
+                {
+                  "id": "vac_3",
+                  "title": "Operario log."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_cancel",
+      "type": "text_response",
+      "config": {
+        "template": "Postulación cancelada. Escribe de nuevo para reiniciar."
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_confirm",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Confirma tu postulación:\n• Nombre: {{variables.fullName}}\n• Empresa: {{variables.company}}\n• Provincia: {{variables.province}}\n• Área: {{variables.area}}\n• Vacante: {{variables.vacancyTitle}}\n• CV: {{variables.cvRef}}",
+            "action": {
+              "buttons": [
+                {
+                  "id": "confirm_yes",
+                  "title": "Confirmar"
+                },
+                {
+                  "id": "confirm_no",
+                  "title": "Cancelar"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_consent",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Para continuar necesitamos tu consentimiento para tratar tus datos con fines de postulación.",
+            "action": {
+              "buttons": [
+                {
+                  "id": "consent_yes",
+                  "title": "Acepto"
+                },
+                {
+                  "id": "consent_no",
+                  "title": "No acepto"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_consent_again",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Responde con los botones de consentimiento:",
+            "action": {
+              "buttons": [
+                {
+                  "id": "consent_yes",
+                  "title": "Acepto"
+                },
+                {
+                  "id": "consent_no",
+                  "title": "No acepto"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_detail_v1",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Detalle: {{variables.vacancyTitle}} ({{variables.vacancyId}}). ¿Postular?",
+            "action": {
+              "buttons": [
+                {
+                  "id": "apply_yes",
+                  "title": "Postular"
+                },
+                {
+                  "id": "apply_back",
+                  "title": "Otra vacante"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_detail_v2",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Detalle: {{variables.vacancyTitle}} ({{variables.vacancyId}}). ¿Postular?",
+            "action": {
+              "buttons": [
+                {
+                  "id": "apply_yes",
+                  "title": "Postular"
+                },
+                {
+                  "id": "apply_back",
+                  "title": "Otra vacante"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_detail_v3",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Detalle: {{variables.vacancyTitle}} ({{variables.vacancyId}}). ¿Postular?",
+            "action": {
+              "buttons": [
+                {
+                  "id": "apply_yes",
+                  "title": "Postular"
+                },
+                {
+                  "id": "apply_back",
+                  "title": "Otra vacante"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_done",
+      "type": "text_response",
+      "config": {
+        "template": "¡Listo {{variables.fullName}}! Postulación demo a {{variables.vacancyTitle}} registrada. En producción, un http_tool enviaría esto a tu API (p. ej. Talent Room)."
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_menu",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Hola. Soy el asistente de empleo (demo Genesis / paridad Talent-lite). ¿Qué deseas hacer?",
+            "action": {
+              "buttons": [
+                {
+                  "id": "opt_jobs",
+                  "title": "Buscar empleo"
+                },
+                {
+                  "id": "opt_exit",
+                  "title": "Salir"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_menu_again",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "No entendí. Elige una opción:",
+            "action": {
+              "buttons": [
+                {
+                  "id": "opt_jobs",
+                  "title": "Buscar empleo"
+                },
+                {
+                  "id": "opt_exit",
+                  "title": "Salir"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_vac_again",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Elige una vacante con los botones:",
+            "action": {
+              "buttons": [
+                {
+                  "id": "vac_1",
+                  "title": "Asesor comercial"
+                },
+                {
+                  "id": "vac_2",
+                  "title": "Soporte IT"
+                },
+                {
+                  "id": "vac_3",
+                  "title": "Operario log."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "say_vacs",
+      "type": "channel_response",
+      "config": {
+        "messages": [
+          {
+            "kind": "interactive",
+            "interactiveType": "button",
+            "body": "Vacantes demo para {{variables.area}} en {{variables.province}} ({{variables.company}}):",
+            "action": {
+              "buttons": [
+                {
+                  "id": "vac_1",
+                  "title": "Asesor comercial"
+                },
+                {
+                  "id": "vac_2",
+                  "title": "Soporte IT"
+                },
+                {
+                  "id": "vac_3",
+                  "title": "Operario log."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inputs": [
+        "text"
+      ],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "set_area",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "area"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_back_list",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_list"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_company",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "company"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_confirm",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "confirmation"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_consent",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "consent"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_consent_again",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "consent"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_cv",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "cv_upload"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_detail_v1",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_detail"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_detail_v2",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_detail"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_detail_v3",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_detail"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_menu",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "menu"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_menu_again",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "menu"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_name",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "collect_name"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_province",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "province"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_vac_again",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_list"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "set_vac_list",
+      "type": "set_variable",
+      "config": {
+        "name": "step",
+        "value": {
+          "kind": "literal",
+          "value": "vacancy_list"
+        }
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "out"
+      ]
+    },
+    {
+      "id": "vac_switch",
+      "type": "switch",
+      "config": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "input"
+          }
+        },
+        "cases": [
+          {
+            "route": "v1",
+            "equals": "vac_1"
+          },
+          {
+            "route": "v2",
+            "equals": "vac_2"
+          },
+          {
+            "route": "v3",
+            "equals": "vac_3"
+          }
+        ]
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "v1",
+        "v2",
+        "v3",
+        "default"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "input",
+        "port": "text"
+      },
+      "to": {
+        "node": "router",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "end_menu_exit",
+        "port": "out"
+      },
+      "to": {
+        "node": "bye_menu_exit",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "bye_menu_exit",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_menu_exit",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "menu_switch",
+        "port": "default"
+      },
+      "to": {
+        "node": "set_menu_again",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_menu_again",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_menu_again",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_menu_again",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_menu_again",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "consent"
+      },
+      "to": {
+        "node": "consent_switch",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "consent_switch",
+        "port": "yes"
+      },
+      "to": {
+        "node": "set_company",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_company",
+        "port": "out"
+      },
+      "to": {
+        "node": "ask_company",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "ask_company",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_ask_company",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "consent_switch",
+        "port": "no"
+      },
+      "to": {
+        "node": "end_consent_no",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "default"
+      },
+      "to": {
+        "node": "set_menu",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "end_consent_no",
+        "port": "out"
+      },
+      "to": {
+        "node": "bye_consent_no",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "bye_consent_no",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_consent_no",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "consent_switch",
+        "port": "default"
+      },
+      "to": {
+        "node": "set_consent_again",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_consent_again",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_consent_again",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_consent_again",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_consent_again",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "company"
+      },
+      "to": {
+        "node": "save_company",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "save_company",
+        "port": "out"
+      },
+      "to": {
+        "node": "set_province",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_province",
+        "port": "out"
+      },
+      "to": {
+        "node": "ask_province",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "ask_province",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_province",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "province"
+      },
+      "to": {
+        "node": "save_province",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_menu",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_menu",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "save_province",
+        "port": "out"
+      },
+      "to": {
+        "node": "set_area",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_area",
+        "port": "out"
+      },
+      "to": {
+        "node": "ask_area",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "ask_area",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_area",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "area"
+      },
+      "to": {
+        "node": "save_area",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "save_area",
+        "port": "out"
+      },
+      "to": {
+        "node": "set_vac_list",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_vac_list",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_vacs",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_vacs",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_vacs",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "vacancy_list"
+      },
+      "to": {
+        "node": "vac_switch",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "vac_switch",
+        "port": "v1"
+      },
+      "to": {
+        "node": "save_id_v1",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "save_id_v1",
+        "port": "out"
+      },
+      "to": {
+        "node": "save_title_v1",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "say_menu",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_menu",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "save_title_v1",
+        "port": "out"
+      },
+      "to": {
+        "node": "set_detail_v1",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_detail_v1",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_detail_v1",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_detail_v1",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_detail_v1",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "vac_switch",
+        "port": "v2"
+      },
+      "to": {
+        "node": "save_id_v2",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "save_id_v2",
+        "port": "out"
+      },
+      "to": {
+        "node": "save_title_v2",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "save_title_v2",
+        "port": "out"
+      },
+      "to": {
+        "node": "set_detail_v2",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_detail_v2",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_detail_v2",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_detail_v2",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_detail_v2",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "vac_switch",
+        "port": "v3"
+      },
+      "to": {
+        "node": "save_id_v3",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "save_id_v3",
+        "port": "out"
+      },
+      "to": {
+        "node": "save_title_v3",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "menu"
+      },
+      "to": {
+        "node": "menu_switch",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "save_title_v3",
+        "port": "out"
+      },
+      "to": {
+        "node": "set_detail_v3",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_detail_v3",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_detail_v3",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_detail_v3",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_detail_v3",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "vac_switch",
+        "port": "default"
+      },
+      "to": {
+        "node": "set_vac_again",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_vac_again",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_vac_again",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_vac_again",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_vac_again",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "vacancy_detail"
+      },
+      "to": {
+        "node": "detail_switch",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "detail_switch",
+        "port": "apply"
+      },
+      "to": {
+        "node": "set_cv",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_cv",
+        "port": "out"
+      },
+      "to": {
+        "node": "ask_cv",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "ask_cv",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_cv",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "menu_switch",
+        "port": "jobs"
+      },
+      "to": {
+        "node": "set_consent",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "detail_switch",
+        "port": "back"
+      },
+      "to": {
+        "node": "set_back_list",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_back_list",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_back_list",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_back_list",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_back_list",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "detail_switch",
+        "port": "default"
+      },
+      "to": {
+        "node": "detail_hint",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "detail_hint",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_detail_hint",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "cv_upload"
+      },
+      "to": {
+        "node": "save_cv",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "save_cv",
+        "port": "out"
+      },
+      "to": {
+        "node": "set_name",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_name",
+        "port": "out"
+      },
+      "to": {
+        "node": "ask_name",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "ask_name",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_name",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "collect_name"
+      },
+      "to": {
+        "node": "save_name",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_consent",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_consent",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "save_name",
+        "port": "out"
+      },
+      "to": {
+        "node": "set_confirm",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "set_confirm",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_confirm",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_confirm",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_confirm",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "router",
+        "port": "confirmation"
+      },
+      "to": {
+        "node": "confirm_switch",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "confirm_switch",
+        "port": "ok"
+      },
+      "to": {
+        "node": "end_ok",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "end_ok",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_done",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_done",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_done",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "confirm_switch",
+        "port": "ko"
+      },
+      "to": {
+        "node": "end_ko",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "end_ko",
+        "port": "out"
+      },
+      "to": {
+        "node": "say_cancel",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "say_cancel",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_cancel",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "say_consent",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_consent",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "confirm_switch",
+        "port": "default"
+      },
+      "to": {
+        "node": "confirm_hint",
+        "port": "text"
+      }
+    },
+    {
+      "from": {
+        "node": "confirm_hint",
+        "port": "text"
+      },
+      "to": {
+        "node": "out_confirm_hint",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "menu_switch",
+        "port": "exit"
+      },
+      "to": {
+        "node": "end_menu_exit",
+        "port": "in"
+      }
+    }
+  ]
+}

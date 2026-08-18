@@ -1,0 +1,7 @@
+# Reserved for future Kubernetes manifests (Deployments/Services/Ingress
+# for control-plane-api, runtime-api, studio-web, plus any Helm chart
+# scaffolding). Not implemented in scaffold-monorepo (Épica 1) — this
+# scaffold only covers local dev via docker-compose.yml. Placeholder exists
+# for target monorepo tree completeness per the PRD's
+# `infrastructure/{docker,terraform,kubernetes}` layout. Add real manifests
+# here when a future change needs a Kubernetes deployment target.

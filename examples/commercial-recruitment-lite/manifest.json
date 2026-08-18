@@ -1,0 +1,20 @@
+{
+  "botId": "commercial-recruitment-lite",
+  "name": "Commercial Recruitment Lite (Talent-parity demo)",
+  "version": "0.1.0",
+  "schemaVersion": "2026-01",
+  "runtime": {
+    "type": "standalone-python",
+    "minVersion": "0.1.0"
+  },
+  "capabilities": ["chat"],
+  "providers": {},
+  "requiredEnv": [],
+  "channels": ["api", "webchat", "whatsapp"],
+  "session": {
+    "enabled": true,
+    "ttlSeconds": 86400,
+    "idleTimeoutSeconds": 1800,
+    "maxVariablesBytes": 65536
+  }
+}

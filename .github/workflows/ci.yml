@@ -1,0 +1,99 @@
+# CI Pipeline — scaffold-monorepo (Épica 1).
+#
+# Two PARALLEL top-level jobs (`node`, `python`) — neither references the
+# other via `needs:`, so GitHub Actions schedules them concurrently.
+#
+# `node` job: codegen runs IMPLICITLY via turbo.json's real `dependsOn`
+# wiring (`build`/`test`/`typecheck` all depend on `codegen`, content-hash
+# cached) — no separate codegen step, no `git diff --exit-code` drift-guard
+# step. That mechanism was deliberately REMOVED post-Batch-1 (see
+# openspec/changes/scaffold-monorepo/design.md's Architecture Decisions
+# Changelog): generated output is `.gitignore`d, not committed, so there is
+# nothing to diff against.
+#
+# `python` job: `uv sync` is BARE — no `--extra`/`--project` scoping. Scoping
+# it would silently mask the exact bug found and fixed in Batch 1 (pytest/
+# ruff only installed via a member's own `optional-dependencies`, which a
+# bare `uv sync` does NOT pull in — fixed by moving them to root
+# `[dependency-groups].dev`). `uv run pytest` is likewise bare, from repo
+# root — this is what exercises the `--import-mode=importlib` fix
+# (root pyproject.toml's `[tool.pytest.ini_options]`) added in Batch 2.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    # Real Postgres for control-plane-api's integration tier (domain-persistence).
+    # Matches docker-compose.yml's credentials for local/CI consistency.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: botgenesis
+          POSTGRES_PASSWORD: botgenesis
+          POSTGRES_DB: botgenesis
+        ports:
+          - 5432:5432
+        # GitHub Actions service containers use `options:`, not a compose-style
+        # `healthcheck:` block — this is the equivalent of docker-compose.yml's
+        # `pg_isready` healthcheck, expressed in the syntax this context needs.
+        options: >-
+          --health-cmd "pg_isready -U botgenesis -d botgenesis"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # localhost, not `postgres` — CI steps run directly on the runner host,
+      # not inside a container on the same compose network.
+      DATABASE_URL: postgres://botgenesis:botgenesis@localhost:5432/botgenesis
+      JWT_SECRET: ci-only-insecure-secret-change-me
+      JWT_EXPIRES_IN: 1h
+      # RuntimeClientService.getOrThrow("RUNTIME_API_URL") needs SOME value to
+      # boot BotVersionsModule — no test in this CI run needs it reachable,
+      # since every run-proxy integration test stubs global.fetch (design.md
+      # §13's Testing Strategy table: "*.int-spec.ts against real Postgres,
+      # fetch stubbed").
+      RUNTIME_API_URL: http://localhost:8000
+      SECRETS_MASTER_KEY: "0707070707070707070707070707070707070707070707070707070707070707"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm turbo run lint typecheck test build
+
+      # migrate.ts type-checks against flow-schema's built .d.ts, so it must
+      # run after `build` above. Explicit, non-boot migration step — never
+      # run inside main.ts (persistence-migrations: "Boot does not alter
+      # schema").
+      - run: pnpm --filter @bot-genesis/control-plane-api db:migrate
+
+      - run: pnpm turbo run test:integration
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - run: uv sync
+
+      - run: uv run ruff check .
+
+      - run: uv run ruff format --check .
+
+      - run: uv run pytest

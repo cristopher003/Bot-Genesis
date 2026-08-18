@@ -1,0 +1,74 @@
+[tool.uv.workspace]
+members = [
+  "apps/runtime-api",
+  "apps/standalone-runtime",
+  "packages/flow-schema",
+  "packages/provider-contracts",
+  "packages/shared-types",
+  "packages/observability",
+  # Shared Flow IR execution engine for runtime-api + standalone-runtime —
+  # added post-Batch-1 (see design.md's Architecture Decisions Changelog).
+  # Not in the PRD's original 6-package list. Scaffolded in Phase 8 (task 8.0).
+  "packages/flow-executor",
+]
+
+[tool.pytest.ini_options]
+# Every dual-language package under packages/*/tests/ uses the same test
+# module basename (test_validators.py / test_observability.py-style names).
+# pytest's default "prepend" import mode requires globally-unique module
+# basenames across the whole discovery tree (none of these tests/ dirs have
+# an __init__.py, and adding one would fight each package's own
+# `testpaths = ["tests"]` scoped config). `importlib` import mode resolves
+# each test file by its fully-qualified path instead, so same-named files in
+# different packages' tests/ dirs no longer collide when `uv run pytest` is
+# invoked from the repo root (exactly what CI job 10.2 / Success Criteria
+# 13.2-13.3 do) — surfaced while adding packages/provider-contracts and
+# packages/shared-types (task 4.1-4.4), which reused flow-schema's test file
+# basenames as its own "Exact final shape" section instructed.
+addopts = "--import-mode=importlib"
+# "auto" (not "strict"): flow-executor's async tests (compiler policy
+# wrapper, adapters) are plain `async def test_...` functions with no
+# `@pytest.mark.asyncio` decorator needed — every other package in the repo
+# is sync-only, so there is no risk of "auto" silently picking up an
+# intentionally-undecorated coroutine test elsewhere.
+asyncio_mode = "auto"
+
+[dependency-groups]
+# Workspace-wide dev tooling, installed into the shared .venv by a plain
+# `uv sync` (unlike a member's own [project.optional-dependencies], which uv
+# does NOT install unless you pass --extra <name> per member). pytest MUST
+# live here, not in an individual package's optional-dependencies, or `uv run
+# pytest` silently falls back to whatever `pytest` is first on PATH (e.g. a
+# user-level pipx install against a different Python) instead of this
+# project's .venv — which then fails with "No module named 'flow_schema'"
+# even though the package is correctly editable-installed.
+# httpx added in Phase 8 (task 8.1/8.6) — required by FastAPI's/Starlette's
+# TestClient (apps/runtime-api's pytest suite), not by any app's own
+# runtime code. Same "workspace-wide dev tooling belongs here, not a
+# per-package optional-dependencies extra" rule as pytest/ruff — see the
+# comment above and Batch 1/2's apply-progress for the bug this rule
+# prevents (a bare `uv sync` + `uv run pytest` silently NOT installing a
+# package's own `optional-dependencies` extra).
+#
+# pytest-asyncio added in Batch 2 (runtime-mvp Phase 3/4): flow-executor's
+# node executors, adapters and compiler policy wrapper are `async def`
+# throughout (design.md's "the engine is async internally" decision), and
+# this is the first package in the repo with async test coverage. Lives
+# here, not in flow-executor's own pyproject.toml, for the exact same
+# "workspace-wide dev tooling belongs in the root dependency-group" reason
+# already established for pytest/ruff/httpx above.
+dev = ["pytest>=8.3,<9", "ruff>=0.8,<0.9", "httpx>=0.27,<1", "pytest-asyncio>=0.24,<1"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["**/generated/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = []
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "2026-02",
+  "canvasId": "valid-fork-merge",
+  "nodes": [
+    { "id": "input", "type": "chat_input", "position": { "x": 0, "y": 0 }, "data": {} },
+    {
+      "id": "fork",
+      "type": "fork",
+      "position": { "x": 160, "y": 0 },
+      "data": { "branches": ["a", "b"] }
+    },
+    {
+      "id": "da",
+      "type": "delay",
+      "position": { "x": 320, "y": -60 },
+      "data": { "durationMs": 10 }
+    },
+    {
+      "id": "db",
+      "type": "delay",
+      "position": { "x": 320, "y": 60 },
+      "data": { "durationMs": 10 }
+    },
+    {
+      "id": "merge",
+      "type": "merge",
+      "position": { "x": 480, "y": 0 },
+      "data": { "expectedInputs": ["a", "b"], "mode": "all" }
+    },
+    {
+      "id": "say",
+      "type": "text_response",
+      "position": { "x": 640, "y": 0 },
+      "data": { "template": "ok" }
+    },
+    { "id": "output", "type": "chat_output", "position": { "x": 800, "y": 0 }, "data": {} }
+  ],
+  "edges": [
+    { "id": "e1", "source": "input", "sourceHandle": "text", "target": "fork", "targetHandle": "in" },
+    { "id": "e2", "source": "fork", "sourceHandle": "a", "target": "da", "targetHandle": "in" },
+    { "id": "e3", "source": "fork", "sourceHandle": "b", "target": "db", "targetHandle": "in" },
+    { "id": "e4", "source": "da", "sourceHandle": "out", "target": "merge", "targetHandle": "a" },
+    { "id": "e5", "source": "db", "sourceHandle": "out", "target": "merge", "targetHandle": "b" },
+    { "id": "e6", "source": "merge", "sourceHandle": "out", "target": "say", "targetHandle": "text" },
+    { "id": "e7", "source": "say", "sourceHandle": "text", "target": "output", "targetHandle": "response" }
+  ]
+}

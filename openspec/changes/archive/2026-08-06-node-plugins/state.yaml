@@ -1,0 +1,11 @@
+change: node-plugins
+status: verified
+updated: 2026-08-06
+phases:
+  explore: done
+  propose: done
+  spec: done
+  design: done
+  tasks: done
+  apply: done
+  verify: done

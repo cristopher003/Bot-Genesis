@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bot-genesis.dev/schemas/2026-01/tts-provider.schema.json",
+  "title": "TtsProviderConfig",
+  "description": "Provider configuration for a `tts` Flow IR node (text-to-speech leg of a voice bot, see PRD case 2: STT -> LLM -> TTS). Self-contained: no $ref to another package's schemas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "provider", "model", "voice"],
+  "properties": {
+    "schemaVersion": {
+      "const": "2026-01"
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Provider id, e.g. openai, elevenlabs, azure-tts."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Provider-specific synthesis model identifier, e.g. tts-1, tts-1-hd, gpt-4o-mini-tts (openai) or eleven_multilingual_v2 (elevenlabs). REQUIRED and deliberately WITHOUT a default: every real TTS API requires a model, and the available models differ in price and quality, so the choice belongs to the bot author rather than to a constant buried in an adapter."
+    },
+    "voice": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Provider-specific voice identifier, e.g. alloy, rachel."
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2,
+      "description": "BCP-47 language tag, e.g. en-US, es-EC."
+    },
+    "format": {
+      "type": "string",
+      "enum": ["mp3", "wav", "ogg", "pcm"],
+      "default": "mp3"
+    },
+    "speakingRate": {
+      "type": "number",
+      "minimum": 0.25,
+      "maximum": 4,
+      "default": 1
+    },
+    "apiKeyEnvVar": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name of the environment variable holding the provider API key (ADR-0009: never the value itself)."
+    }
+  }
+}

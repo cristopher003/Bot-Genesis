@@ -1,0 +1,24 @@
+step 1 action: open login http://localhost:3000/login
+step 2 action: switch to register tab
+step 3 action: register qa-1786555068@example.com
+step 4 action: create project
+step 5 action: open project page
+step 6 action: create knowledge base
+step 7 action: create bot and open studio
+step 8 action: console errors count=0
+{
+  "email": "qa-1786555068@example.com",
+  "ok": true,
+  "checks": {
+    "login_loaded": true,
+    "register_redirect": true,
+    "project_list": true,
+    "kb_section": true,
+    "bots_section": true,
+    "kb_created": true,
+    "studio_open": true,
+    "rag_node_in_palette": true,
+    "console_errors": [],
+    "no_blocking_console": true
+  }
+}

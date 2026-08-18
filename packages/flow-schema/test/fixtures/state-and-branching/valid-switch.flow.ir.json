@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "2026-02",
+  "flowId": "fixture-valid-switch",
+  "version": "0.1.0",
+  "nodes": [
+    {
+      "id": "input",
+      "type": "chat_input",
+      "config": {},
+      "inputs": [],
+      "outputs": [
+        "text"
+      ]
+    },
+    {
+      "id": "output_default",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "output_gold",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "output_silver",
+      "type": "chat_output",
+      "config": {},
+      "inputs": [
+        "response"
+      ],
+      "outputs": []
+    },
+    {
+      "id": "sw",
+      "type": "switch",
+      "config": {
+        "value": {
+          "kind": "reference",
+          "ref": {
+            "source": "variables",
+            "path": "plan"
+          }
+        },
+        "cases": [
+          {
+            "route": "gold_case",
+            "equals": "gold"
+          },
+          {
+            "route": "silver_case",
+            "equals": "silver"
+          }
+        ]
+      },
+      "inputs": [
+        "in"
+      ],
+      "outputs": [
+        "gold_case",
+        "silver_case",
+        "default"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "node": "input",
+        "port": "text"
+      },
+      "to": {
+        "node": "sw",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node": "sw",
+        "port": "default"
+      },
+      "to": {
+        "node": "output_default",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "sw",
+        "port": "gold_case"
+      },
+      "to": {
+        "node": "output_gold",
+        "port": "response"
+      }
+    },
+    {
+      "from": {
+        "node": "sw",
+        "port": "silver_case"
+      },
+      "to": {
+        "node": "output_silver",
+        "port": "response"
+      }
+    }
+  ]
+}
